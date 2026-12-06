@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Word Quest — Reading & Listening Coach</title>
+<style>
+  :root{
+    --bg:#EEF3F1;
+    --surface:#FFFFFF;
+    --ink:#1F2A28;
+    --muted:#5B6B67;
+    --accent:#3A7D7B;
+    --accent-dark:#2A5B59;
+    --accent-light:#DCEBE9;
+    --gold:#E0A83E;
+    --gold-light:#FBF0DA;
+    --good:#4C9A6A;
+    --good-light:#E6F3EA;
+    --soft:#C97B63;
+    --soft-light:#F7E9E3;
+    --border:#DEE7E4;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --shadow:0 2px 14px rgba(31,42,40,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app-shell{
+    max-width:480px;
+    margin:0 auto;
+    min-height:calc(100vh - 34px);
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+  }
+  /* ---------- status bar ---------- */
+  header.status-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 16px;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:5;
+  }
+  .stat{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:0.92rem;
+    color:var(--muted);
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .stat b{color:var(--ink); font-variant-numeric:tabular-nums;}
+  .level-pill{
+    background:var(--accent);
+    color:#fff;
+    border-radius:999px;
+    padding:4px 12px;
+    font-weight:700;
+    font-size:0.9rem;
+  }
+  .icon-btn{
+    border:none;
+    background:var(--accent-light);
+    color:var(--accent-dark);
+    width:38px;height:38px;
+    border-radius:12px;
+    font-size:1.05rem;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .save-warning-banner{
+    display:block;
+    width:100%;
+    border:none;
+    background:var(--gold-light);
+    color:#7A5414;
+    font-weight:700;
+    font-size:0.85rem;
+    padding:9px 16px;
+    text-align:center;
+    cursor:pointer;
+    position:sticky;
+    top:62px;
+    z-index:4;
+  }
+  .icon-btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+
+  main{
+    flex:1;
+    padding:20px 18px 32px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  h1,h2,h3{margin:0;}
+  .headline{font-size:1.5rem; line-height:1.3; font-weight:800; letter-spacing:-0.01em;}
+  .subline{color:var(--muted); font-size:1.02rem; line-height:1.5;}
+
+  .card{
+    background:var(--surface);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    padding:22px;
+  }
+
+  .big-btn{
+    display:block;
+    width:100%;
+    padding:16px 20px;
+    border-radius:var(--radius-md);
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    font-size:1.08rem;
+    font-weight:700;
+    cursor:pointer;
+    text-align:center;
+  }
+  .big-btn.secondary{
+    background:var(--accent-light);
+    color:var(--accent-dark);
+  }
+  .big-btn.ghost{
+    background:transparent;
+    color:var(--accent-dark);
+    border:2px solid var(--accent-light);
+  }
+  .big-btn:focus-visible, .choice-btn:focus-visible{outline:3px solid var(--accent-dark); outline-offset:2px;}
+  .btn-row{display:flex; gap:12px;}
+  .btn-row .big-btn{flex:1;}
+
+  /* ---------- skill map ---------- */
+  .skill-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .skill-card{
+    background:var(--surface);
+    border-radius:var(--radius-md);
+    padding:16px 14px;
+    box-shadow:var(--shadow);
+    text-align:left;
+    border:2px solid transparent;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-height:132px;
+  }
+  .skill-card .emoji{font-size:1.8rem;}
+  .skill-card .name{font-weight:700; font-size:0.98rem; line-height:1.25;}
+  .skill-card .tag{
+    font-size:0.78rem;
+    font-weight:700;
+    color:var(--accent-dark);
+    background:var(--accent-light);
+    border-radius:999px;
+    padding:2px 8px;
+    align-self:flex-start;
+  }
+  .skill-card.mastered{border-color:var(--good);}
+  .skill-card.mastered .tag{background:var(--good-light); color:var(--good);}
+  .skill-card.locked{opacity:0.5; cursor:not-allowed;}
+  .skill-card.current{border-color:var(--accent);}
+
+  .mastered-section{margin-top:18px;}
+  .mastered-section summary{
+    cursor:pointer;
+    font-weight:700;
+    font-size:0.92rem;
+    color:var(--muted);
+    padding:8px 2px;
+    list-style:none;
+  }
+  .mastered-section summary::-webkit-details-marker{display:none;}
+  .mastered-section summary::before{content:'▸ '; display:inline-block;}
+  .mastered-section[open] summary::before{content:'▾ ';}
+  .mastered-section .skill-grid{margin-top:10px;}
+
+  /* ---------- session stage ---------- */
+  .prompt-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .prompt-text{
+    font-size:1.22rem;
+    font-weight:700;
+    line-height:1.4;
+    flex:1;
+  }
+  .replay-btn{
+    flex-shrink:0;
+    width:44px;height:44px;
+    border-radius:12px;
+    border:none;
+    background:var(--accent-light);
+    color:var(--accent-dark);
+    font-size:1.2rem;
+    cursor:pointer;
+  }
+  .big-emoji{font-size:5rem; text-align:center; padding:10px 0;}
+  .pair-emoji{display:flex; justify-content:center; gap:34px; font-size:3.6rem; padding:8px 0;}
+  .scene{font-size:1.6rem; text-align:center; padding:12px 0; line-height:1.6;}
+
+  .choices{display:flex; flex-direction:column; gap:10px; margin-top:6px;}
+  .choice-btn{
+    width:100%;
+    text-align:left;
+    padding:15px 16px;
+    border-radius:var(--radius-md);
+    border:2px solid var(--border);
+    background:var(--surface);
+    font-size:1.08rem;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .choice-btn .em{font-size:1.5rem;}
+  .choice-btn:hover{border-color:var(--accent);}
+  .choice-btn.correct{background:var(--good-light); border-color:var(--good);}
+  .choice-btn.incorrect{background:var(--soft-light); border-color:var(--soft);}
+  .choice-btn.done{opacity:0.55; cursor:default;}
+  .choice-btn[disabled]{cursor:default;}
+  .step-badge{
+    background:var(--gold);
+    color:#fff;
+    font-size:0.75rem;
+    font-weight:800;
+    border-radius:999px;
+    padding:2px 8px;
+    margin-left:auto;
+  }
+
+  .feedback-banner{
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    font-weight:700;
+    font-size:1.02rem;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .feedback-banner.good{background:var(--good-light); color:var(--good);}
+  .feedback-banner.retry{background:var(--soft-light); color:var(--soft);}
+  .walkthrough{
+    background:var(--gold-light);
+    border-radius:var(--radius-md);
+    padding:16px;
+    font-size:1.02rem;
+    line-height:1.5;
+  }
+
+  .action-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .action-row .big-btn{flex:1; min-width:120px;}
+
+  .xp-track{
+    height:10px;
+    background:var(--accent-light);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .xp-fill{
+    height:100%;
+    background:var(--accent);
+    border-radius:999px;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .xp-fill{transition:width 0.5s ease;}
+  }
+
+  .settings-panel{display:flex; flex-direction:column; gap:14px;}
+  .setting-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--surface);
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+  }
+  .setting-row .label{font-weight:700;}
+  .setting-row .desc{color:var(--muted); font-size:0.85rem; margin-top:2px;}
+  .switch{
+    position:relative;
+    width:50px;height:28px;
+    background:var(--border);
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .switch.on{background:var(--accent);}
+  .switch::after{
+    content:"";
+    position:absolute;
+    top:3px;left:3px;
+    width:22px;height:22px;
+    background:#fff;
+    border-radius:50%;
+  }
+  .switch.on::after{left:25px;}
+
+  .summary-stat-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .summary-stat{
+    background:var(--accent-light);
+    border-radius:var(--radius-md);
+    padding:14px;
+    text-align:center;
+  }
+  .summary-stat .num{font-size:1.5rem; font-weight:800; color:var(--accent-dark);}
+  .summary-stat .lbl{font-size:0.8rem; color:var(--muted); font-weight:600;}
+
+  .skill-report-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid var(--border);
+    font-size:0.92rem;
+  }
+  .skill-report-row:last-child{border-bottom:none;}
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:#fff;
+    padding:12px 20px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:0.95rem;
+    z-index:20;
+    max-width:90%;
+    text-align:center;
+  }
+
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(31,42,40,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:30;
+  }
+  .overlay .card{max-width:380px; width:100%;}
+
+  .footnote{color:var(--muted); font-size:0.82rem; line-height:1.5; text-align:center; margin-top:4px;}
+  .link-btn{background:none; border:none; color:var(--accent-dark); font-weight:700; text-decoration:underline; cursor:pointer; font-size:0.92rem; padding:0;}
+  .dash-day{display:flex; align-items:center; gap:10px; padding:5px 0; font-size:0.85rem;}
+  .dash-day .d{width:58px; color:var(--muted); flex-shrink:0;}
+  .dash-day .bar-track{flex:1; background:var(--accent-light); border-radius:6px; height:12px; overflow:hidden;}
+  .dash-day .bar-fill{background:var(--accent); height:100%;}
+  .dash-day .v{width:112px; text-align:right; flex-shrink:0; color:var(--ink);}
+  .dash-day.none .v{color:var(--muted);}
+  .report-overlay{position:fixed; inset:0; background:rgba(31,42,40,0.55); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;}
+  .report-modal{background:var(--surface); border-radius:var(--radius-lg); padding:20px; max-width:440px; width:100%; box-shadow:var(--shadow);}
+  .report-modal textarea{width:100%; height:240px; border-radius:var(--radius-md); border:2px solid var(--border); padding:10px; font-family:monospace; font-size:0.78rem; color:var(--ink); background:var(--bg); resize:vertical; box-sizing:border-box;}
+  .app-version{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.72rem;
+    letter-spacing:0.02em;
+    padding:10px 12px 16px;
+    opacity:0.7;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" id="app"></div>
+<div class="app-version">Word Quest — Version: 6th December 2026 (Tiers 7-8 + Challenge Mix)</div>
+
+<script>
+/* =========================================================
+   LOCAL LOGGING — writes progress directly to a folder on this
+   device using the File System Access API. Works when this page
+   is served over HTTPS (e.g. GitHub Pages) in Chrome or Edge.
+   Falls back to nothing automatically in unsupported browsers —
+   nothing writes automatically in unsupported browsers.
+
+   Two separate files, each with its own clean schema:
+     WordQuest_Progress_Log.csv - one row per answer (matches the
+       MathQuest_Progress_Log.csv naming/granularity)
+     WordQuest_Session_Log.csv  - one row per skill per session
+   ========================================================= */
+const supportsFolderLogging = 'showDirectoryPicker' in window;
+let logDirHandle = null;
+let progressFileHandle = null;
+let sessionFileHandle = null;
+const PROGRESS_FILE_NAME = 'WordQuest_Progress_Log.csv';
+const SESSION_FILE_NAME = 'WordQuest_Session_Log.csv';
+const PROGRESS_HEADER = [
+  'timestamp','skill','tier','correct','hint_used','wrong_attempts',
+  'time_seconds','xp_earned','coin_earned','streak','level'
+];
+const SESSION_HEADER = [
+  'timestamp','duration_minutes','skill','tier','attempts','accuracy_pct',
+  'hints_used_total','time_spent_seconds_total','total_xp','total_level','total_coins','best_streak'
+];
+
+function csvField(v){
+  const s = String(v ?? '');
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+}
+function csvRow(header, fields){ return header.map(k => csvField(fields[k])).join(',') + '\n'; }
+
+/* ---------------------------------------------------------------------
+   ALWAYS-ON LOCAL BACKUP LOG (independent of folder sync)
+
+   The folder-sync logging above only works in Chrome/Edge, and depends on a
+   remembered directory handle whose permission can lapse (handled above) OR
+   whose IndexedDB record can be gone entirely — browser data cleared, a
+   different device/browser used, a fresh profile — in which case the game
+   looks completely normal with no error, yet nothing gets written anywhere.
+   That's indistinguishable from "working fine" unless something else also
+   captures the data. This buffer is plain localStorage: it works in every
+   browser, needs no permission, and can't silently lapse the way a file
+   handle can. Every answer and session row is written here UNCONDITIONALLY,
+   regardless of whether folder sync is connected, broken, or was never set
+   up — so a parent can always recover the data with the Download buttons in
+   Settings, even on a device where folder sync never worked at all.
+   --------------------------------------------------------------------- */
+const LOCAL_LOG_KEY = 'wordQuestLocalLog';
+const LOCAL_LOG_MAX_ROWS = 4000; // per log type; trimmed oldest-first so storage can't grow unbounded
+const FOLDER_MEMORY_KEY = 'wordQuestLogFolderMemory';
+
+function loadLocalLog(){
+  try{
+    const raw = localStorage.getItem(LOCAL_LOG_KEY);
+    if(!raw) return { progress: [], session: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      progress: Array.isArray(parsed.progress) ? parsed.progress : [],
+      session: Array.isArray(parsed.session) ? parsed.session : []
+    };
+  } catch(e){ return { progress: [], session: [] }; }
+}
+function saveLocalLog(log){
+  try{ localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify(log)); }
+  catch(e){ console.warn('Word Quest: could not save local backup log', e); }
+}
+function appendLocalLog(key, row){
+  const log = loadLocalLog();
+  log[key].push(row);
+  if(log[key].length > LOCAL_LOG_MAX_ROWS) log[key] = log[key].slice(log[key].length - LOCAL_LOG_MAX_ROWS);
+  saveLocalLog(log);
+  state.localLogCounts = { progress: log.progress.length, session: log.session.length };
+  state.localLogLastAt = row.timestamp || new Date().toISOString();
+}
+function buildCsvFromLocalLog(key){
+  const log = loadLocalLog();
+  const header = key === 'progress' ? PROGRESS_HEADER : SESSION_HEADER;
+  const rows = log[key] || [];
+  let text = header.join(',') + '\n';
+  for(const r of rows) text += csvRow(header, r);
+  return text;
+}
+function downloadLocalLog(key){
+  try{
+    const text = buildCsvFromLocalLog(key);
+    const name = key === 'progress' ? PROGRESS_FILE_NAME : SESSION_FILE_NAME;
+    const blob = new Blob([text], {type: 'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch(e){ console.warn('Word Quest: could not download local backup log', e); toast("Couldn't start the download."); }
+}
+
+// Every write to either CSV goes through this single queue so that back-to-back
+// answers (e.g. two quick taps) never race on file size/position and clobber
+// each other's rows — each queued task fully finishes before the next starts.
+let logQueue = Promise.resolve();
+function queueLogTask(taskFn){
+  logQueue = logQueue.then(taskFn, taskFn);
+  return logQueue;
+}
+
+// Minimal IndexedDB helpers to remember the chosen folder handle between visits
+const IDB_NAME = 'word-quest-fs', IDB_STORE = 'handles';
+function idbOpen(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSet(key, val){
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(val, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbGet(key){
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const req = tx.objectStore(IDB_STORE).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function ensureFileHandles(){
+  if(!logDirHandle) return false;
+  if(!progressFileHandle) progressFileHandle = await logDirHandle.getFileHandle(PROGRESS_FILE_NAME, {create:true});
+  if(!sessionFileHandle) sessionFileHandle = await logDirHandle.getFileHandle(SESSION_FILE_NAME, {create:true});
+  return true;
+}
+
+async function appendText(fileHandle, text){
+  const file = await fileHandle.getFile();
+  const writable = await fileHandle.createWritable({keepExistingData:true});
+  await writable.write({type:'write', position:file.size, data:text});
+  await writable.close();
+}
+
+async function appendRows(fileHandle, header, rows){
+  const file = await fileHandle.getFile();
+  let text = file.size === 0 ? header.join(',') + '\n' : '';
+  for(const r of rows) text += csvRow(header, r);
+  await appendText(fileHandle, text);
+}
+
+// Light diagnostics so a future logging gap can be confirmed from the Settings
+// screen instead of only by noticing missing CSV rows days later. Not a fix by
+// itself — just makes the next gap (if any) checkable in five seconds.
+function markLogAttempt(status){
+  state.logLastAttemptAt = new Date().toISOString();
+  state.logLastStatus = status; // 'ok' | 'no_folder' | 'error'
+}
+
+function logEvent(payload){
+  const row = {
+    timestamp: new Date().toISOString(),
+    skill: payload.skillName,
+    tier: payload.tier,
+    correct: payload.correct,
+    hint_used: payload.hintUsed,
+    wrong_attempts: payload.wrongAttemptsOnItem,
+    time_seconds: Math.round((payload.timeMs || 0) / 1000),
+    xp_earned: payload.xpGain,
+    coin_earned: payload.coinGain,
+    streak: payload.streak,
+    level: payload.level
+  };
+  // Always captured here first, regardless of folder-sync state — see the
+  // local-backup-log block above for why this can't be skipped.
+  appendLocalLog('progress', row);
+  if(!logDirHandle){ markLogAttempt('no_folder'); return; }
+  return queueLogTask(async () => {
+    try{
+      if(!(await ensureFileHandles())) { markLogAttempt('no_folder'); return; }
+      await appendRows(progressFileHandle, PROGRESS_HEADER, [row]);
+      markLogAttempt('ok');
+    } catch(e){ markLogAttempt('error'); console.warn('Word Quest: could not write progress log', e); }
+  });
+}
+
+function logSession(summary){
+  const ts = new Date().toISOString();
+  const skills = summary.skills && summary.skills.length ? summary.skills : [{}];
+  const rows = skills.map(s => ({
+    timestamp: ts,
+    duration_minutes: summary.durationMinutes,
+    skill: s.name || '',
+    tier: s.tier ?? '',
+    attempts: s.attempts ?? '',
+    accuracy_pct: s.accuracy ?? '',
+    hints_used_total: s.hintsUsed ?? '',
+    time_spent_seconds_total: s.timeSpentSeconds ?? '',
+    total_xp: summary.xp,
+    total_level: summary.level,
+    total_coins: summary.coins,
+    best_streak: summary.bestStreak
+  }));
+  rows.forEach(r => appendLocalLog('session', r));
+  if(!logDirHandle){ markLogAttempt('no_folder'); return; }
+  return queueLogTask(async () => {
+    try{
+      if(!(await ensureFileHandles())) { markLogAttempt('no_folder'); return; }
+      await appendRows(sessionFileHandle, SESSION_HEADER, rows);
+      markLogAttempt('ok');
+    } catch(e){ markLogAttempt('error'); console.warn('Word Quest: could not write session log', e); }
+  });
+}
+
+async function chooseLogFolder(){
+  if(!supportsFolderLogging) return;
+  try{
+    const handle = await window.showDirectoryPicker({mode:'readwrite'});
+    logDirHandle = handle;
+    progressFileHandle = null;
+    await idbSet('logDir', handle);
+    try{ localStorage.setItem(FOLDER_MEMORY_KEY, handle.name); } catch(e){}
+    state.logFolderName = handle.name;
+    state.logFolderReady = true;
+    state.pendingHandle = null;
+    state.folderSyncLost = false;
+    toast(`Saving progress to "${handle.name}"`);
+    render();
+  } catch(e){
+    if(e && e.name !== 'AbortError'){ toast("Couldn't connect that folder."); }
+  }
+}
+
+async function reconnectLogFolder(){
+  if(state.pendingHandle){
+    try{
+      const perm = await state.pendingHandle.requestPermission({mode:'readwrite'});
+      if(perm === 'granted'){
+        logDirHandle = state.pendingHandle;
+        state.logFolderReady = true;
+        toast('Reconnected — saving progress again.');
+        render();
+        return;
+      }
+    } catch(e){ /* fall through to re-picking a folder */ }
+  }
+  chooseLogFolder();
+}
+
+// The File System Access permission can silently lapse (browser restart, OS
+// sleep, time passed) without anyone noticing, because the only "needs
+// reconnect" notice used to live on the Summary/Settings screens — screens a
+// kid playing a quick round rarely visits. This tries to restore it on its
+// own, piggybacking on whatever button he was already tapping (a real click
+// gives the browser's permission prompt the "real user gesture" it needs,
+// even though he never tapped a dedicated Reconnect button). It only asks for
+// permission on the handle we already have — it never pops the folder picker,
+// so there's no surprise dialog interrupting a tap on an unrelated button.
+// Tried at most once per page load so a decline doesn't nag on every tap.
+let silentReconnectTried = false;
+async function trySilentReconnect(){
+  if(silentReconnectTried || !state.pendingHandle) return;
+  silentReconnectTried = true;
+  try{
+    const perm = await state.pendingHandle.requestPermission({mode:'readwrite'});
+    if(perm === 'granted'){
+      logDirHandle = state.pendingHandle;
+      state.logFolderReady = true;
+      state.pendingHandle = null;
+      toast('Reconnected — saving progress again.');
+      render();
+    }
+  } catch(e){ /* stays disconnected; the visible banner still offers a manual reconnect */ }
+}
+
+async function initLogging(){
+  // Count what's already been captured on this device, independent of
+  // whatever folder-sync state follows — this is the number worth trusting.
+  try{
+    const log = loadLocalLog();
+    state.localLogCounts = { progress: log.progress.length, session: log.session.length };
+    const stamps = [...log.progress, ...log.session].map(r => r.timestamp).filter(Boolean).sort();
+    state.localLogLastAt = stamps.length ? stamps[stamps.length - 1] : null;
+  } catch(e){ /* localStorage unavailable */ }
+
+  if(!supportsFolderLogging){ render(); return; }
+  try{
+    const handle = await idbGet('logDir');
+    if(handle){
+      state.logFolderName = handle.name;
+      const perm = await handle.queryPermission({mode:'readwrite'});
+      if(perm === 'granted'){
+        logDirHandle = handle;
+        state.logFolderReady = true;
+      } else {
+        state.pendingHandle = handle;
+        state.logFolderReady = false;
+      }
+    } else {
+      // No remembered handle at all — not a lapsed permission, but the
+      // browser's own memory of the folder is gone (cleared site data, a
+      // new profile, a different device). If we previously saved a name for
+      // it, say so plainly: reconnecting means picking the folder again,
+      // not a silent retry. Either way, the local backup above never missed
+      // a beat, so nothing is actually lost.
+      let rememberedName = null;
+      try{ rememberedName = localStorage.getItem(FOLDER_MEMORY_KEY); } catch(e){}
+      if(rememberedName){
+        state.logFolderName = rememberedName;
+        state.folderSyncLost = true;
+      }
+    }
+  } catch(e){ /* no folder chosen yet, or permission API unavailable */ }
+  render();
+}
+
+/* =========================================================
+   DATA POOLS  (calibrated for roughly an 8-9 year old / 3rd-grade level)
+   ========================================================= */
+const SHAPES = [
+  {name:'red circle', emoji:'🔴'}, {name:'blue circle', emoji:'🔵'},
+  {name:'green circle', emoji:'🟢'}, {name:'yellow circle', emoji:'🟡'},
+  {name:'red square', emoji:'🟥'}, {name:'blue square', emoji:'🟦'},
+  {name:'green square', emoji:'🟩'}, {name:'star', emoji:'⭐'},
+  {name:'heart', emoji:'❤️'}, {name:'triangle', emoji:'🔺'}, {name:'moon', emoji:'🌙'}, {name:'diamond', emoji:'🔶'}
+];
+const ANIMALS = [
+  {name:'dog', emoji:'🐶'}, {name:'cat', emoji:'🐱'}, {name:'rabbit', emoji:'🐰'},
+  {name:'bird', emoji:'🐦'}, {name:'fish', emoji:'🐟'}, {name:'turtle', emoji:'🐢'},
+  {name:'frog', emoji:'🐸'}, {name:'bear', emoji:'🐻'}, {name:'owl', emoji:'🦉'},
+  {name:'fox', emoji:'🦊'}, {name:'elephant', emoji:'🐘'}, {name:'lion', emoji:'🦁'}, {name:'monkey', emoji:'🐒'}
+];
+const FOOD = [
+  {name:'apple', emoji:'🍎'}, {name:'banana', emoji:'🍌'}, {name:'pizza', emoji:'🍕'},
+  {name:'cookie', emoji:'🍪'}, {name:'carrot', emoji:'🥕'}, {name:'bread', emoji:'🍞'},
+  {name:'sandwich', emoji:'🥪'}, {name:'watermelon', emoji:'🍉'}, {name:'cheese', emoji:'🧀'}
+];
+const VEHICLES = [
+  {name:'car', emoji:'🚗'}, {name:'bus', emoji:'🚌'}, {name:'airplane', emoji:'✈️'},
+  {name:'bike', emoji:'🚲'}, {name:'train', emoji:'🚂'}, {name:'boat', emoji:'⛵'},
+  {name:'motorcycle', emoji:'🏍️'}, {name:'helicopter', emoji:'🚁'}, {name:'rocket', emoji:'🚀'}
+];
+const WEATHER = [
+  {name:'sunny sky', emoji:'☀️'}, {name:'cloudy sky', emoji:'⛅'}, {name:'rainy sky', emoji:'🌧️'},
+  {name:'stormy sky', emoji:'⛈️'}, {name:'snowy sky', emoji:'❄️'}, {name:'windy day', emoji:'🌬️'}, {name:'rainbow', emoji:'🌈'}
+];
+const EMOTIONS = [
+  {name:'happy', emoji:'😄'}, {name:'sad', emoji:'😢'}, {name:'angry', emoji:'😠'},
+  {name:'surprised', emoji:'😲'}, {name:'scared', emoji:'😨'}, {name:'proud', emoji:'😌'},
+  {name:'confused', emoji:'😕'}, {name:'excited', emoji:'🤩'}, {name:'tired', emoji:'😴'}
+];
+const SCHOOL_OBJECTS = [
+  {name:'backpack', emoji:'🎒'}, {name:'pencil', emoji:'✏️'}, {name:'book', emoji:'📖'},
+  {name:'scissors', emoji:'✂️'}, {name:'ruler', emoji:'📏'}, {name:'calculator', emoji:'🧮'},
+  {name:'globe', emoji:'🌍'}, {name:'paintbrush', emoji:'🖌️'}
+];
+const SPORTS = [
+  {name:'soccer ball', emoji:'⚽'}, {name:'basketball', emoji:'🏀'}, {name:'tennis racket', emoji:'🎾'},
+  {name:'swimming', emoji:'🏊'}, {name:'baseball', emoji:'⚾'}, {name:'football', emoji:'🏈'}
+];
+const PROFESSIONS = [
+  {name:'doctor', emoji:'🩺'}, {name:'teacher', emoji:'👩‍🏫'}, {name:'firefighter', emoji:'👨‍🚒'},
+  {name:'police officer', emoji:'👮'}, {name:'chef', emoji:'👨‍🍳'}, {name:'scientist', emoji:'🧑‍🔬'}, {name:'astronaut', emoji:'👨‍🚀'}
+];
+const ATTRIBUTE_ITEMS = [
+  {name:'small yellow star', emoji:'⭐'}, {name:'large white star', emoji:'🌟'},
+  {name:'red apple', emoji:'🍎'}, {name:'green apple', emoji:'🍏'},
+  {name:'full moon', emoji:'🌕'}, {name:'crescent moon', emoji:'🌙'},
+  {name:'red heart', emoji:'❤️'}, {name:'orange heart', emoji:'🧡'}, {name:'yellow heart', emoji:'💛'}, {name:'blue heart', emoji:'💙'}
+];
+const ALL_NAMED = SHAPES.concat(ANIMALS, FOOD, VEHICLES, WEATHER, EMOTIONS, SCHOOL_OBJECTS, SPORTS, PROFESSIONS, ATTRIBUTE_ITEMS);
+
+const SENTENCES = [
+  {tier:1, text:'The cat is small.', visual:'🐱', q:'What is small?', correct:'The cat', distractors:['The dog','The bird']},
+  {tier:1, text:'The apple is red.', visual:'🍎', q:'What color is the apple?', correct:'Red', distractors:['Blue','Green']},
+  {tier:1, text:'The dog is happy.', visual:'🐶 😊', q:'How does the dog feel?', correct:'Happy', distractors:['Sad','Scared']},
+  {tier:1, text:'The ball is round.', visual:'⚽', q:'What shape is the ball?', correct:'Round', distractors:['Square','Flat']},
+  {tier:2, text:'The cat is under the table.', visual:'🐱 ⬇️ 🪑', q:'Where is the cat?', correct:'Under the table', distractors:['On the table','Next to the chair']},
+  {tier:2, text:'The bird is in the tree.', visual:'🐦 ➡️ 🌳', q:'Where is the bird?', correct:'In the tree', distractors:['On the ground','In the water']},
+  {tier:2, text:'The car is in the garage.', visual:'🚗 ➡️ 🏠', q:'Where is the car?', correct:'In the garage', distractors:['On the road','At the park']},
+  {tier:2, text:'The fish is in the water.', visual:'🐟 🌊', q:'Where is the fish?', correct:'In the water', distractors:['On the grass','In the sky']},
+  {tier:3, text:'The boy is eating a cookie.', visual:'🧒 🍪', q:'What is the boy eating?', correct:'A cookie', distractors:['A banana','An apple']},
+  {tier:3, text:'The girl is riding her bike to school.', visual:'🧒 🚲', q:'What is the girl riding?', correct:'Her bike', distractors:['The bus','A train']},
+  {tier:3, text:'The turtle is slowly crossing the road.', visual:'🐢 ➡️', q:'What is the turtle doing?', correct:'Crossing the road', distractors:['Swimming in water','Climbing a tree']},
+  {tier:3, text:'The scientist is looking through a telescope.', visual:'🧑‍🔬 🔭', q:'What is the scientist using?', correct:'A telescope', distractors:['A microscope','A calculator']},
+  {tier:4, text:'The plants grew tall because Ben watered them every day.', visual:'🌱 💧 ☀️', q:'Why did the plants grow tall?', correct:'Because Ben watered them every day', distractors:['Because it never rained','Because Ben forgot about them']},
+  {tier:4, text:'The team won the game because they practiced all season.', visual:'🏆 ⚽', q:'Why did the team win?', correct:'Because they practiced all season', distractors:['Because the other team quit','Because it was raining']},
+  {tier:4, text:'Ella felt proud because she finished the puzzle by herself.', visual:'🧩 😌', q:'Why did Ella feel proud?', correct:'Because she finished the puzzle by herself', distractors:['Because her friend helped her','Because she gave up']}
+];
+
+const SEQUENCES_3 = [
+  {steps:[{label:'Wake up', emoji:'⏰'},{label:'Get dressed', emoji:'👕'},{label:'Eat breakfast', emoji:'🍳'}]},
+  {steps:[{label:'Plant the seed', emoji:'🌱'},{label:'Water it', emoji:'💧'},{label:'Watch it grow', emoji:'🌻'}]},
+  {steps:[{label:'Mix the batter', emoji:'🥣'},{label:'Bake the cake', emoji:'🎂'},{label:'Eat a slice', emoji:'🍰'}]},
+  {steps:[{label:'Brush your teeth', emoji:'🪥'},{label:'Put on shoes', emoji:'👟'},{label:'Walk out the door', emoji:'🚪'}]}
+];
+const SEQUENCES_4 = [
+  {steps:[{label:'Gather the ingredients', emoji:'🧾'},{label:'Mix the batter', emoji:'🥣'},{label:'Bake the cake', emoji:'🎂'},{label:'Let it cool', emoji:'🧊'}]},
+  {steps:[{label:'Wake up', emoji:'⏰'},{label:'Brush your teeth', emoji:'🪥'},{label:'Get dressed', emoji:'👕'},{label:'Eat breakfast', emoji:'🍳'}]},
+  {steps:[{label:'Plant the seed', emoji:'🌱'},{label:'Water it daily', emoji:'💧'},{label:'Watch it sprout', emoji:'🌿'},{label:'See it bloom', emoji:'🌻'}]},
+  {steps:[{label:'Study the words', emoji:'📖'},{label:'Take the test', emoji:'📝'},{label:'Get the results', emoji:'📊'},{label:'Celebrate', emoji:'🎉'}]}
+];
+
+const SOCIAL_SCENARIOS = [
+  {scenario:'You want a turn on the swing. What should you say?', emoji:'🛝', correct:'Can I have a turn, please?', distractors:['Give it to me now!','I don\'t care.','Move it or else.']},
+  {scenario:'You don\'t understand the instructions. What should you say?', emoji:'❓', correct:'Can you explain that again, please?', distractors:['I don\'t want to do this.','Whatever.','This is dumb.']},
+  {scenario:'Someone says "Good morning" to you. What should you say back?', emoji:'👋', correct:'Good morning!', distractors:['I don\'t care.','Go away.','...']},
+  {scenario:'You bumped into someone by accident. What should you say?', emoji:'🙇', correct:'Sorry about that!', distractors:['That was your fault.','Watch where you\'re going.','Whatever.']},
+  {scenario:'You need help with your homework. What should you say?', emoji:'📝', correct:'Can you help me with this, please?', distractors:['I can\'t do this.','This is stupid.','Do it for me.']},
+  {scenario:'A friend looks sad. What should you say?', emoji:'😔', correct:'Are you okay? I\'m here if you want to talk.', distractors:['That\'s not my problem.','Stop being sad.','Weird.']},
+  {scenario:'You want to join a game at recess. What should you say?', emoji:'⚽', correct:'Can I play too?', distractors:['I\'m playing whether you like it or not.','Move over.','This game is boring.']},
+  {scenario:'You disagree with a friend\'s idea. What should you say?', emoji:'🤔', correct:'I see it differently — can I explain why?', distractors:['That idea is dumb.','You\'re wrong.','Whatever, do what you want.']}
+];
+
+const PASSAGES = [
+  {tier:1, text:'Maya packed her bag before school. She put in her books, a pencil case, and her lunch. She was ready to go.', visual:'🎒 📚 🥪', q:'What did Maya put in her bag?', correct:'Books, a pencil case, and her lunch', distractors:['Her shoes and a hat','A toy and a blanket']},
+  {tier:1, text:'Jake fed his fish every morning. He gave it a small pinch of food and watched it swim.', visual:'🐟 🍽️', q:'What did Jake give the fish?', correct:'A small pinch of food', distractors:['A big bowl of cereal','A piece of bread']},
+  {tier:2, text:'Sam forgot his umbrella. When it started to rain, he got very wet walking home. Next time, he decided to check the weather first.', visual:'🌧️ ☂️ 🏠', q:'Why did Sam get wet?', correct:'He forgot his umbrella', distractors:['He went swimming','He dropped his backpack']},
+  {tier:2, text:'The library was quiet. Mia found a book about dinosaurs and sat down to read. She stayed there for an hour.', visual:'📚 🦕 🤫', q:'What was Mia reading about?', correct:'Dinosaurs', distractors:['Space','Ocean animals']},
+  {tier:3, text:'The class was planting a garden. First, they dug small holes in the dirt. Then they placed seeds inside and covered them with soil. Finally, they watered the seeds every day.', visual:'🕳️ 🌱 💧', q:'What did the class do right after digging holes?', correct:'They placed seeds inside', distractors:['They watered the garden','They picked vegetables']},
+  {tier:3, text:'Noah practiced piano for thirty minutes every day. At first, it was hard, but after a few weeks, he could play his favorite song without any mistakes.', visual:'🎹 🎵', q:'What happened after Noah practiced for a few weeks?', correct:'He could play his favorite song without mistakes', distractors:['He stopped playing piano','He started playing guitar instead']},
+  {tier:4, text:'Liam studied hard for his spelling test all week. On the day of the test, he felt nervous but confident. He got every word right and felt proud of his hard work.', visual:'📖 ✏️ 😄', q:'Why did Liam feel proud?', correct:'He got every word right after studying hard', distractors:['He skipped the test','He copied a friend\'s answers']},
+  {tier:4, text:'The hikers noticed dark clouds forming in the sky. Because a storm looked likely, they decided to turn back early instead of reaching the summit.', visual:'⛈️ 🥾 ↩️', q:'Why did the hikers turn back?', correct:'They saw dark clouds and thought a storm was coming', distractors:['They ran out of water','They reached the summit already']}
+];
+
+const SENTENCE_BUILD = [
+  {words:['The','dog','is','running']},
+  {words:['She','is','reading','a','book']},
+  {words:['We','are','going','to','the','park']},
+  {words:['The','sun','is','shining','brightly']},
+  {words:['My','friend','likes','to','play','soccer']},
+  {words:['The','teacher','gave','us','homework','today']}
+];
+
+const INSTRUCTION_SETS = [
+  {tier:1, text:'First, sharpen your pencil. Next, open your notebook. Then write your name at the top.', steps:[{label:'Sharpen your pencil', emoji:'✏️'},{label:'Open your notebook', emoji:'📓'},{label:'Write your name at the top', emoji:'✍️'}]},
+  {tier:2, text:'First, put on your shoes. Next, grab your backpack. Then walk to the bus stop. Finally, wait for the bus.', steps:[{label:'Put on your shoes', emoji:'👟'},{label:'Grab your backpack', emoji:'🎒'},{label:'Walk to the bus stop', emoji:'🚏'},{label:'Wait for the bus', emoji:'🚌'}]},
+  {tier:3, text:'First, wash your hands. Next, gather the ingredients. Then mix the batter. After that, pour it into the pan. Finally, put it in the oven.', steps:[{label:'Wash your hands', emoji:'🧼'},{label:'Gather the ingredients', emoji:'🥣'},{label:'Mix the batter', emoji:'🥄'},{label:'Pour it into the pan', emoji:'🍰'},{label:'Put it in the oven', emoji:'🔥'}]},
+  {tier:4, text:'Before you can plant a garden, first choose a sunny spot. Next, dig small holes in the soil. Then place a seed in each hole. After that, cover the seeds with dirt. Finally, water them gently.', steps:[{label:'Choose a sunny spot', emoji:'☀️'},{label:'Dig small holes', emoji:'🕳️'},{label:'Place a seed in each hole', emoji:'🌱'},{label:'Cover the seeds with dirt', emoji:'🟤'},{label:'Water them gently', emoji:'💧'}]},
+  {tier:5, text:'First, pick a book from the shelf. Next, find a quiet spot to sit. Then open to page one. After that, read a few pages. Next, think about what happened. Finally, tell someone about it.', steps:[{label:'Pick a book from the shelf', emoji:'📚'},{label:'Find a quiet spot to sit', emoji:'🪑'},{label:'Open to page one', emoji:'📖'},{label:'Read a few pages', emoji:'👀'},{label:'Think about what happened', emoji:'🤔'},{label:'Tell someone about it', emoji:'💬'}]},
+  {tier:6, text:'Mia decided to grow a garden. She chose a spot in the yard, dug up the old grass, mixed in new soil, planted rows of seeds, watered them every morning, and finally harvested the vegetables weeks later.', steps:[{label:'Choose a spot in the yard', emoji:'📍'},{label:'Dig up the old grass', emoji:'⛏️'},{label:'Mix in new soil', emoji:'🟤'},{label:'Plant rows of seeds', emoji:'🌱'},{label:'Water them every morning', emoji:'💧'},{label:'Harvest the vegetables', emoji:'🥕'}]},
+  {tier:6, text:'Before the school play, the students auditioned for parts, rehearsed their lines every afternoon, built the set together, ran a full dress rehearsal, and performed for the whole school on opening night.', steps:[{label:'Audition for parts', emoji:'🎭'},{label:'Rehearse lines every afternoon', emoji:'📜'},{label:'Build the set together', emoji:'🔨'},{label:'Run a full dress rehearsal', emoji:'👗'},{label:'Perform on opening night', emoji:'🌟'}]}
+];
+
+/* ---- Tier 5 content: raises the ceiling past the original ten skills' tier-4 cap ---- */
+
+// Point & Tap tier 5: pairs that SHARE an emoji, so the picture alone can't answer it —
+// he has to read the full two-word description, not just glance-match a picture.
+const READING_ATTR_ITEMS = [
+  {name:'small red circle', emoji:'🔴'}, {name:'big red circle', emoji:'🔴'},
+  {name:'small blue star', emoji:'⭐'}, {name:'big blue star', emoji:'⭐'},
+  {name:'small green heart', emoji:'💚'}, {name:'big green heart', emoji:'💚'},
+  {name:'small yellow square', emoji:'🟨'}, {name:'big yellow square', emoji:'🟨'},
+  {name:'small brown dog', emoji:'🐶'}, {name:'big brown dog', emoji:'🐶'},
+  {name:'small orange fish', emoji:'🐟'}, {name:'big orange fish', emoji:'🐟'}
+];
+
+// Picture & Word tier 5: word-to-definition instead of word-to-picture — real vocabulary.
+const VOCAB_WORDS = [
+  {word:'enormous', def:'very big'},
+  {word:'furious', def:'very angry'},
+  {word:'exhausted', def:'very tired'},
+  {word:'curious', def:'wanting to know more about something'},
+  {word:'silent', def:'making no sound at all'},
+  {word:'ancient', def:'very old, from long ago'},
+  {word:'brilliant', def:'very smart, or very bright'},
+  {word:'nervous', def:'worried about what might happen'},
+  {word:'generous', def:'happy to share and give'},
+  {word:'stubborn', def:'not willing to change your mind'},
+  {word:'cautious', def:'careful, to stay safe'},
+  {word:'grateful', def:'thankful for something'}
+];
+
+// Same or Different tier 5: opposites and near-same words — real word relationships.
+const WORD_PAIRS = [
+  {word:'happy', synonym:'joyful', antonym:'sad'},
+  {word:'big', synonym:'huge', antonym:'tiny'},
+  {word:'fast', synonym:'quick', antonym:'slow'},
+  {word:'loud', synonym:'noisy', antonym:'quiet'},
+  {word:'brave', synonym:'fearless', antonym:'scared'},
+  {word:'clean', synonym:'tidy', antonym:'messy'},
+  {word:'easy', synonym:'simple', antonym:'hard'},
+  {word:'new', synonym:'fresh', antonym:'old'}
+];
+
+// What Comes Next tier 5: five-step sequences.
+const SEQUENCES_5 = [
+  {steps:[{label:'Pack your suitcase', emoji:'🧳'},{label:'Load the car', emoji:'🚗'},{label:'Drive to the airport', emoji:'✈️'},{label:'Check in your bag', emoji:'🎫'},{label:'Board the plane', emoji:'🛫'}]},
+  {steps:[{label:'Choose a recipe', emoji:'📖'},{label:'Buy the ingredients', emoji:'🛒'},{label:'Cook the meal', emoji:'🍳'},{label:'Set the table', emoji:'🍽️'},{label:'Eat together', emoji:'😋'}]},
+  {steps:[{label:'Water starts as a puddle', emoji:'💧'},{label:'The sun heats it up', emoji:'☀️'},{label:'It rises as vapor', emoji:'💨'},{label:'It cools into a cloud', emoji:'☁️'},{label:'It falls again as rain', emoji:'🌧️'}]}
+];
+
+// Sentence Detective tier 5: two-clause sentences that require holding both parts in mind.
+const SENTENCES_TIER5 = [
+  {text:'Because it was raining and the game was cancelled, the team practiced inside the gym instead.', visual:'🌧️🏀🏟️', q:'Where did the team practice?', correct:'Inside the gym', distractors:['On the field','At home']},
+  {text:'Although Mia was tired after the long hike, she still helped set up the tents before dinner.', visual:'🥾😴⛺', q:'What did Mia do even though she was tired?', correct:'Helped set up the tents', distractors:['Went straight to sleep','Skipped dinner']},
+  {text:'Since the library closes at six, Sam returned his books early so he wouldn’t be late.', visual:'📚🕕', q:'Why did Sam return his books early?', correct:'Because the library closes at six', distractors:['Because the books were due next week','Because he didn’t like the books']}
+];
+
+// Talking It Out tier 5: trickier, more socially nuanced situations.
+const SOCIAL_SCENARIOS_TIER5 = [
+  {scenario:'Someone gives you a compliment on something you made. What should you say?', emoji:'🎨', correct:'Thank you, that means a lot.', distractors:['I know, it’s really good.','It’s not that great.','Why are you being weird?']},
+  {scenario:'You want to join a conversation two friends are already having. What should you say?', emoji:'💬', correct:'Mind if I join in?', distractors:['I have something to say now.','[Just start talking over them]','That sounds boring.']},
+  {scenario:'A teacher corrects your answer in front of the class. What is a good way to respond?', emoji:'🧑‍🏫', correct:'Okay, thank you for explaining.', distractors:['That’s not fair.','I don’t care.','[Say nothing and look upset]']},
+  {scenario:'You get interrupted while you’re talking. What is a good way to respond?', emoji:'🙋', correct:'Can I finish my thought first?', distractors:['[Talk louder over them]','Never mind, forget it.','That was rude.']}
+];
+
+// Short Story tier 5: longer passages, still literal but connecting two sentences.
+const PASSAGES_TIER5 = [
+  {text:'The soccer team had lost their last three games. Coach Rivera called a special practice on Saturday. The team worked on passing for two hours. The next week, they won their game 3 to 1.', visual:'⚽📅🏆', q:'What did the team do before they won their next game?', correct:'Had a special practice and worked on passing', distractors:['Took the week off','Got a new coach']},
+  {text:'Priya wanted to enter the school art contest, but she couldn’t decide what to paint. Her grandmother suggested she paint something from her own backyard. Priya ended up painting the old oak tree, and she won second place.', visual:'🎨🌳🥈', q:'What gave Priya the idea for her painting?', correct:'Her grandmother’s suggestion to paint something from her backyard', distractors:['A picture she saw online','Her teacher assigned the topic']}
+];
+
+// Build a Sentence tier 5: a bit longer, with a subordinate clause — kept modest on purpose.
+const SENTENCE_BUILD_TIER5 = [
+  {words:['Although','it','was','raining,','we','still','went','outside.']},
+  {words:['Before','dinner,','she','finished','all','her','homework.']}
+];
+
+// Skill 12 — Paragraph Builder: the next step up from Build a Sentence. Tap whole
+// sentences (not words) into order to build a short paragraph. Early tiers have
+// obvious first/then cues; by tier 5 the order only makes sense if he understands
+// what each sentence means, not just spots a sequence word.
+const PARAGRAPH_SETS = [
+  {tier:1, sentences:['Maya woke up early.', 'She brushed her teeth and got dressed.', 'Then she ate breakfast before school.']},
+  {tier:1, sentences:['The seed was planted in the soil.', 'It got sunlight and water every day.', 'After a few weeks, a small plant grew.']},
+  {tier:1, sentences:['Sam grabbed his backpack.', 'He put on his shoes by the door.', 'Then he walked outside to wait for the bus.']},
+  {tier:1, sentences:['The dog was thirsty.', 'It walked over to its water bowl.', 'Then it drank until it felt better.']},
+  {tier:2, sentences:['Jake wanted to build a sandcastle.', 'First, he collected wet sand in a bucket.', 'Then he shaped it into towers.', 'Finally, he added shells on top.']},
+  {tier:2, sentences:['The class walked to the library.', 'They each picked out a book to read.', 'They sat down quietly and started reading.', 'At the end, they checked out their books.']},
+  {tier:2, sentences:['Mia decided to make a sandwich.', 'First, she laid out two slices of bread.', 'Next, she added cheese and turkey.', 'Finally, she put the top slice on and took a bite.']},
+  {tier:2, sentences:['The plants on the porch looked dry.', 'First, Dad filled up the watering can.', 'Then he poured water on each plant.', 'By the next morning, they looked green again.']},
+  {tier:3, sentences:['Ben forgot his umbrella that morning.', 'First, it started to rain on his way home.', 'Then he got soaked walking the rest of the way.', 'After that, he decided to check the weather every morning.']},
+  {tier:3, sentences:['The team practiced passing the ball for weeks.', 'At first, they struggled in their games.', 'Then their teamwork slowly started to improve.', 'By the end of the season, they won the championship.']},
+  {tier:3, sentences:['Noah wanted a pet fish.', 'First, he saved up his allowance for a month.', 'Next, he picked out a small orange fish at the store.', 'Finally, he named it Pumpkin and fed it every day.']},
+  {tier:4, sentences:['Lily was nervous about her piano recital.', 'She practiced every day after school for a month.', 'On the day of the recital, her hands were shaky.', 'She took a deep breath and started playing.', 'By the end, she felt proud of how well she did.']},
+  {tier:4, sentences:['The hikers noticed the sky getting darker.', 'Thunder rumbled in the distance.', 'They quickly packed up their tent.', 'They hiked back down before the storm hit.', 'They made it to the car just as it started to pour.']},
+  {tier:5, sentences:['The bakery down the street was known for its bread.', 'Every morning, the smell of fresh bread filled the whole block.', 'People lined up outside before it even opened.', 'The owner had learned the recipe from her grandmother.', 'Now her own grandchildren help out on weekends.']},
+  {tier:5, sentences:['Mount Kilimanjaro is the tallest mountain in Africa.', 'Climbers start their journey through a warm rainforest.', 'As they climb higher, the air grows colder and thinner.', 'Near the top, they walk across fields of snow and ice.', 'Reaching the summit is one of the hardest hikes in the world.']}
+];
+
+// Skill 11 — Figurative Language: the idiom skill the original plan set aside until the
+// literal-comprehension curriculum was solid. Always teaches the meaning explicitly.
+const IDIOMS = [
+  {idiom:'It’s raining cats and dogs.', meaning:'It is raining very hard.', wrongLiteral:'Cats and dogs are falling from the sky.'},
+  {idiom:'That test was a piece of cake.', meaning:'That test was very easy.', wrongLiteral:'The test was actually a cake.'},
+  {idiom:'Break a leg out there!', meaning:'Good luck!', wrongLiteral:'Someone wants you to hurt your leg.'},
+  {idiom:'I’m all ears.', meaning:'I am listening carefully.', wrongLiteral:'The person’s whole body turned into ears.'},
+  {idiom:'It cost an arm and a leg.', meaning:'It was very expensive.', wrongLiteral:'You have to pay with a body part.'},
+  {idiom:'Let’s hit the road.', meaning:'Let’s leave now.', wrongLiteral:'Someone wants to hit the street.'},
+  {idiom:'She’s feeling under the weather.', meaning:'She feels a little sick.', wrongLiteral:'She is standing outside in bad weather.'},
+  {idiom:'Keep an eye on your brother.', meaning:'Watch your brother carefully.', wrongLiteral:'Take your eye out and put it near him.'}
+];
+
+// Skill 13 — Cause & Effect: why things happen. Mix of "given the cause, what
+// happened?" and "given the effect, what caused it?" so the relationship has
+// to be reasoned both directions, not memorized one way.
+const CAUSE_EFFECT_ITEMS = [
+  {tier:1, cause:'Tom left his ice cream in the sun.', effect:'It melted.', wrongEffects:['It got colder.', 'It turned into a sandwich.']},
+  {tier:1, cause:'It rained all day.', effect:'The ground got wet.', wrongEffects:['The ground got dusty.', 'The sun got brighter.']},
+  {tier:2, cause:'Ana did not study for her spelling test.', effect:'She got several words wrong.', wrongEffects:['She got a perfect score.', 'The test was canceled.']},
+  {tier:2, cause:'The battery in the flashlight died.', effect:'The flashlight stopped working.', wrongEffects:['The flashlight got brighter.', 'The flashlight changed color.']},
+  {tier:3, cause:'The class talked loudly during the lesson.', effect:'The teacher asked everyone to quiet down.', wrongEffects:['The teacher ended school early.', 'The teacher gave everyone candy.']},
+  {tier:3, cause:'Leo did not wear a jacket in the cold wind.', effect:'He started to shiver.', wrongEffects:['He started to sweat.', 'He fell asleep instantly.']},
+  {tier:4, cause:'The town had almost no rain for two months.', effect:'The farmers’ crops dried out.', wrongEffects:['The farmers’ crops grew faster than ever.', 'The town flooded.']},
+  {tier:4, cause:'Maria practiced her violin for an hour every day.', effect:'She got much better at playing it.', wrongEffects:['She forgot how to play it.', 'She stopped liking music.']},
+  {tier:5, cause:'The company kept raising the price of their only product.', effect:'Fewer people wanted to buy it.', wrongEffects:['More people wanted to buy it.', 'The product became free.']},
+  {tier:5, cause:'A new highway was built right through the middle of the small town.', effect:'More cars started passing through, and some shops got busier.', wrongEffects:['The town disappeared completely.', 'No cars were allowed in town anymore.']}
+];
+
+// Skill 14 — Main Idea: what a short paragraph is mostly about, not just one
+// detail from it. Reuses the same paragraphs from Paragraph Builder (skill 12)
+// so the two skills reinforce each other instead of introducing brand-new
+// reading material each time.
+const MAIN_IDEA_SETS = [
+  {tier:1, text:'Maya woke up early. She brushed her teeth and got dressed. Then she ate breakfast before school.', correct:'Maya got ready for school.', wrongs:['Maya brushed a dog’s teeth.', 'Maya ate breakfast at school.']},
+  {tier:1, text:'The seed was planted in the soil. It got sunlight and water every day. After a few weeks, a small plant grew.', correct:'A seed grew into a plant.', wrongs:['A plant was cut down.', 'It never rained at all.']},
+  {tier:2, text:'Jake wanted to build a sandcastle. First, he collected wet sand in a bucket. Then he shaped it into towers. Finally, he added shells on top.', correct:'Jake built a sandcastle.', wrongs:['Jake went looking for shells all day.', 'Jake’s bucket broke.']},
+  {tier:2, text:'The class walked to the library. They each picked out a book to read. They sat down quietly and started reading. At the end, they checked out their books.', correct:'The class visited the library and got books.', wrongs:['The class had a loud party.', 'The library was closed that day.']},
+  {tier:3, text:'Ben forgot his umbrella that morning. First, it started to rain on his way home. Then he got soaked walking the rest of the way. After that, he decided to check the weather every morning.', correct:'Ben got caught in the rain and learned to check the weather.', wrongs:['Ben bought a new umbrella store.', 'It never rained that day.']},
+  {tier:3, text:'The team practiced passing the ball for weeks. At first, they struggled in their games. Then their teamwork slowly started to improve. By the end of the season, they won the championship.', correct:'The team practiced hard and improved until they won.', wrongs:['The team lost every single game.', 'The team quit practicing.']},
+  {tier:4, text:'Lily was nervous about her piano recital. She practiced every day after school for a month. On the day of the recital, her hands were shaky. She took a deep breath and started playing. By the end, she felt proud of how well she did.', correct:'Lily was nervous but did well at her recital after practicing hard.', wrongs:['Lily decided to quit piano forever.', 'Lily’s recital was canceled.']},
+  {tier:4, text:'The hikers noticed the sky getting darker. Thunder rumbled in the distance. They quickly packed up their tent. They hiked back down before the storm hit. They made it to the car just as it started to pour.', correct:'The hikers noticed a storm coming and made it to safety in time.', wrongs:['The hikers decided to stay out in the storm for fun.', 'The hikers got lost on the trail.']},
+  {tier:5, text:'The bakery down the street was known for its bread. Every morning, the smell of fresh bread filled the whole block. People lined up outside before it even opened. The owner had learned the recipe from her grandmother. Now her own grandchildren help out on weekends.', correct:'A family bakery has been passing down its bread recipe for generations.', wrongs:['The bakery just opened last week.', 'Nobody in town likes the bakery’s bread.']},
+  {tier:5, text:'Mount Kilimanjaro is the tallest mountain in Africa. Climbers start their journey through a warm rainforest. As they climb higher, the air grows colder and thinner. Near the top, they walk across fields of snow and ice. Reaching the summit is one of the hardest hikes in the world.', correct:'Climbing Mount Kilimanjaro is a difficult journey through very different kinds of weather.', wrongs:['Mount Kilimanjaro is easy to climb in an afternoon.', 'Mount Kilimanjaro has no snow at all.']}
+];
+
+/* ---- Tier 6 content: every original skill reached full mastery at tier 5 with
+   real accuracy across the board (90%+ on nearly everything), so the ceiling
+   moves up again rather than leaving him with nothing left to play. Tier 6
+   drops the remaining scaffolding (explicit cue words, picture crutches) that
+   even tier 5 still had in places. ---- */
+
+// Point & Tap tier 6: near-duplicate attributes (two shades of the same color/size
+// combo) in a bigger field of choices — reading every word matters even more.
+const READING_ATTR_ITEMS_6 = [
+  {name:'small light blue star', emoji:'⭐'}, {name:'small dark blue star', emoji:'⭐'},
+  {name:'big light blue star', emoji:'⭐'}, {name:'big dark blue star', emoji:'⭐'},
+  {name:'small red circle with a dot', emoji:'🔴'}, {name:'small red circle with a line', emoji:'🔴'},
+  {name:'big red circle with a dot', emoji:'🔴'}, {name:'big red circle with a line', emoji:'🔴'}
+];
+
+// Picture & Word tier 6: more abstract, academic vocabulary — no "very X" shortcut defs.
+const VOCAB_WORDS_6 = [
+  {word:'reluctant', def:'not willing to do something'},
+  {word:'persistent', def:'continuing to try, even when it is hard'},
+  {word:'skeptical', def:'not sure you believe something is true'},
+  {word:'cooperate', def:'to work together with someone'},
+  {word:'anticipate', def:'to expect something before it happens'},
+  {word:'hesitant', def:'pausing because you are unsure'},
+  {word:'resourceful', def:'good at finding ways to solve problems'},
+  {word:'consequence', def:'a result that happens because of something you did'}
+];
+
+// Same or Different tier 6: pick the word that does NOT belong with three real synonyms —
+// a step up from "pick the synonym/antonym," since it requires checking all four at once.
+const WORD_GROUPS_6 = [
+  {synonyms:['happy','joyful','cheerful'], odd:'exhausted'},
+  {synonyms:['fast','quick','speedy'], odd:'gentle'},
+  {synonyms:['angry','furious','annoyed'], odd:'calm'},
+  {synonyms:['tiny','small','little'], odd:'enormous'},
+  {synonyms:['loud','noisy','booming'], odd:'silent'},
+  {synonyms:['brave','fearless','bold'], odd:'nervous'}
+];
+
+// Sentence Detective tier 6: three ideas chained in one sentence — he has to hold
+// all of it in mind, not just the first clause.
+const SENTENCES_TIER6 = [
+  {text:'Even though the bus was late and it had started to drizzle, Noah still made it to practice on time because he had left his house early.', visual:'🚌🌦️⚽', q:'Why did Noah still make it on time?', correct:'He had left his house early', distractors:['The bus wasn’t actually late','Practice was cancelled']},
+  {text:'After the power went out during the storm, Grandma lit some candles, and the whole family played board games until the lights came back on.', visual:'⚡🕯️🎲', q:'What did the family do while the power was out?', correct:'Played board games by candlelight', distractors:['Went outside in the storm','Went straight to bed']}
+];
+
+// What Comes Next tier 6: six-step sequences, no obvious halfway point.
+const SEQUENCES_6 = [
+  {steps:[{label:'Research the topic', emoji:'🔎'},{label:'Make an outline', emoji:'📝'},{label:'Write a first draft', emoji:'✏️'},{label:'Read it over', emoji:'👀'},{label:'Fix mistakes', emoji:'🩹'},{label:'Turn it in', emoji:'📤'}]},
+  {steps:[{label:'Plant a seed', emoji:'🌱'},{label:'Water it daily', emoji:'💧'},{label:'Watch it sprout', emoji:'🌿'},{label:'Move it to a bigger pot', emoji:'🪴'},{label:'Watch it flower', emoji:'🌸'},{label:'Pick the fruit', emoji:'🍅'}]}
+];
+
+// Talking It Out tier 6: situations where the "nice-sounding" option is actually
+// the wrong one to say — reading the full context matters, not just tone.
+const SOCIAL_SCENARIOS_TIER6 = [
+  {scenario:'Your friend is upset and crying about something that happened at home. What should you say first?', emoji:'😢', correct:'Are you okay? I’m here if you want to talk.', distractors:['Calm down, it’s not a big deal.','Let me tell you about my day instead.','[Walk away because it’s awkward]']},
+  {scenario:'You disagree with a group decision, but everyone else already agreed. What is a good way to handle it?', emoji:'🙋', correct:'Can I share a different idea before we decide for sure?', distractors:['Just go along and complain about it later.','Refuse to take part at all.','[Say nothing and feel upset the whole time]']}
+];
+
+// Short Story tier 6: the answer isn't stated outright — it has to be pieced
+// together from two separate details in the passage.
+const PASSAGES_TIER6 = [
+  {text:'Jordan packed an umbrella, a raincoat, and rubber boots before leaving for school. When he got there, his teacher asked why he was so prepared. He just smiled and pointed out the window.', visual:'☂️🥾🪟', q:'Why was Jordan so prepared?', correct:'He could tell it was going to rain', distractors:['His teacher told him to bring those things','He forgot it wasn’t a rainy day']},
+  {text:'The shelter was out of dog food for the third week in a row. A local news station ran a short story about it on Tuesday. By Friday, the shelter had more donated food than they could fit on the shelves.', visual:'🐕📺📦', q:'Why did the shelter suddenly have so much food?', correct:'The news story led people to donate', distractors:['The shelter bought it themselves','No reason is given']}
+];
+
+// Build a Sentence tier 6: two clauses, more tiles to sort through.
+const SENTENCE_BUILD_TIER6 = [
+  {words:['Since','the','game','was','close,','the','whole','crowd','stayed','until','the','end.']},
+  {words:['Once','she','finished','her','chores,','Maya','was','allowed','to','go','outside.']}
+];
+
+// Figurative Language tier 6: match the idiom to the SITUATION it fits, instead of
+// just picking its definition — a step toward using the expression, not just knowing it.
+const IDIOMS_TIER6 = [
+  {idiom:'It’s raining cats and dogs.', scenario:'You look outside and the rain is coming down so hard you can barely see the street.', wrongScenario:'You see two pets playing together calmly in the yard.'},
+  {idiom:'That test was a piece of cake.', scenario:'You finish a test in five minutes and every question felt simple.', wrongScenario:'Someone brings an actual cake to share after the test.'},
+  {idiom:'Let’s hit the road.', scenario:'Everyone has their shoes on and bags packed, ready to leave for the trip.', wrongScenario:'Someone trips and falls down on the sidewalk.'},
+  {idiom:'She’s feeling under the weather.', scenario:'Your friend looks pale, says her stomach hurts, and wants to stay home.', wrongScenario:'Your friend is standing outside checking if it might rain.'}
+];
+
+// Paragraph Builder tier 6: no explicit "First/Then/Finally" cue words at all —
+// order has to come from understanding the events, the exact opposite of the
+// scaffolding added at tiers 1-2.
+const PARAGRAPH_SETS_TIER6 = [
+  {sentences:['The campers heard thunder rolling in the distance.', 'They packed up the tent as quickly as they could.', 'Fat raindrops started falling just as they reached the car.', 'They watched the storm roll over the campsite from the dry front seat.']},
+  {sentences:['Elena’s science project kept tipping over the night before it was due.', 'She found an old shoebox and used it as a sturdier base.', 'The judges were impressed that she’d solved the problem herself.', 'Her project ended up winning third place at the fair.']}
+];
+
+// Cause & Effect tier 6: two linked cause-effect steps instead of one — the first
+// effect becomes the cause of the second.
+const CAUSE_EFFECT_ITEMS_6 = [
+  {chain:['The bridge on Main Street was closed for repairs.', 'Traffic had to detour through downtown.', 'Downtown stores saw a lot more customers than usual.'], wrongEnds:['Downtown closed early every day.', 'No one was able to get downtown at all.']},
+  {chain:['The school cut the music program’s budget.', 'The band couldn’t afford new instruments.', 'Parents organized a fundraiser to help cover the cost.'], wrongEnds:['The band program was cancelled completely.', 'Students had to pay the school a fine.']}
+];
+
+// Main Idea tier 6: built on the tier-6 Paragraph Builder passages — same "no cue
+// words" challenge, now applied to picking out the overall point.
+const MAIN_IDEA_SETS_6 = [
+  {text:'The campers heard thunder rolling in the distance. They packed up the tent as quickly as they could. Fat raindrops started falling just as they reached the car. They watched the storm roll over the campsite from the dry front seat.', correct:'The campers noticed a storm coming and got to safety just in time.', wrongs:['The campers decided to stay out in the storm.', 'It never actually rained.']},
+  {text:'Elena’s science project kept tipping over the night before it was due. She found an old shoebox and used it as a sturdier base. The judges were impressed that she’d solved the problem herself. Her project ended up winning third place at the fair.', correct:'Elena solved a problem with her project herself and it paid off.', wrongs:['Elena’s project was disqualified.', 'Elena asked a judge to fix her project.']}
+];
+
+const SKILLS_META = [
+  {id:1, name:'Point & Tap', icon:'👉', desc:'Follow a direction, spot the details', real:true},
+  {id:2, name:'Picture & Word', icon:'🧩', desc:'Match a picture to its word', real:true},
+  {id:3, name:'Same or Different', icon:'🔍', desc:'Spot matches and categories', real:true},
+  {id:4, name:'Multi-Step Directions', icon:'✌️', desc:'Follow 2-3 step directions', real:true},
+  {id:5, name:'Sentence Detective', icon:'🕵️', desc:'Read a sentence, answer a question', real:true},
+  {id:6, name:'What Comes Next', icon:'🔢', desc:'Put 3-4 steps in order', real:true},
+  {id:7, name:'Talking It Out', icon:'💬', desc:'Choose what to say in real situations', real:true},
+  {id:8, name:'Short Story', icon:'📖', desc:'Read a short passage, answer a question', real:true},
+  {id:9, name:'Build a Sentence', icon:'✏️', desc:'Put words in order to make a sentence', real:true},
+  {id:10, name:'Multi-Step Missions', icon:'🗺️', desc:'Read longer instructions, do them in order', real:true},
+  {id:11, name:'Figurative Language', icon:'🎭', desc:'Learn what common expressions really mean', real:true},
+  {id:12, name:'Paragraph Builder', icon:'📄', desc:'Put whole sentences in order to build a paragraph', real:true},
+  {id:13, name:'Cause & Effect', icon:'🔗', desc:'Figure out why things happened', real:true},
+  {id:14, name:'Main Idea', icon:'📌', desc:'Pick what a short paragraph is really about', real:true},
+  {id:15, name:'Challenge Mix', icon:'🌀', desc:'Endless mixed challenges from every skill', real:true}
+];
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function sample(arr, n){ return shuffle(arr).slice(0, n); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.88;
+  u.pitch = 1.0;
+  window.speechSynthesis.speak(u);
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+function freshSkillState(meta){
+  return {
+    id: meta.id, name: meta.name, icon: meta.icon, desc: meta.desc, real: meta.real,
+    tier: 1, correctInRow: 0, wrongInRow: 0,
+    unlocked: meta.id === 1 || meta.id === 15, mastered: false,
+    attempts: 0, correct: 0, retries: 0, hintsUsed: 0, timeSpentMs: 0
+  };
+}
+
+const state = {
+  screen: 'start',            // start | map | session | summary | settings
+  xp: 0, coins: 0, streak: 0, bestStreak: 0,
+  correctSinceBreakCheck: 0,
+  plainLanguage: true,
+  skills: SKILLS_META.map(freshSkillState),
+  currentSkillId: null,
+  currentItem: null,
+  wrongAttemptsThisItem: 0,
+  hintUsedThisItem: false,
+  progress: [],               // for sequence items: keys tapped so far
+  itemLocked: false,          // true after answered correctly, waiting for "Continue"
+  itemStartTime: null,
+  sessionStartTime: Date.now(),
+  toast: null,
+  showBreakModal: false,
+  logFolderName: null,
+  logFolderReady: false,
+  pendingHandle: null,
+  folderSyncLost: false,
+  localLogCounts: null,
+  localLogLastAt: null,
+  lastSavedAt: null,
+  saveOk: null
+};
+
+function level(){ return Math.floor(state.xp/100) + 1; }
+function xpIntoLevel(){ return state.xp % 100; }
+function getSkill(id){ return state.skills.find(s => s.id === id); }
+
+/* =========================================================
+   ITEM GENERATORS
+   ========================================================= */
+function genFollow(skill){
+  const tier = skill.tier;
+  if(tier <= 2){
+    const n = tier===1?3:4;
+    const pool = shuffle(SHAPES.concat(ANIMALS));
+    const chosen = sample(pool, n);
+    const target = rand(chosen);
+    return {
+      skillId:1, type:'single',
+      promptText:`Point to the ${target.name}.`,
+      visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:c.emoji})),
+      correctKey: target.name,
+      hintText:`Look for something that looks like this: ${target.emoji}`,
+      explanation:`The ${target.name} looks like ${target.emoji}. That's the one we tap.`
+    };
+  } else if(tier === 4){
+    const n = 5;
+    const pool = shuffle(ATTRIBUTE_ITEMS.concat(WEATHER, EMOTIONS));
+    const chosen = sample(pool, n);
+    const target = rand(chosen);
+    return {
+      skillId:1, type:'single',
+      promptText:`Point to the ${target.name}.`,
+      visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:c.emoji})),
+      correctKey: target.name,
+      hintText:`Look closely — you're looking for ${target.emoji}`,
+      explanation:`"${target.name}" matches ${target.emoji}. The choices look similar, so it takes a careful look.`
+    };
+  } else if(tier === 5){
+    // Tier 5: several choices share the same picture — only the words tell them apart.
+    const n = 6;
+    const chosen = sample(READING_ATTR_ITEMS, n);
+    const target = rand(chosen);
+    return {
+      skillId:1, type:'single',
+      promptText:`Point to the ${target.name}.`,
+      visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:c.emoji})),
+      correctKey: target.name,
+      hintText:`A few of these look the same — the words "${target.name}" tell you which one.`,
+      explanation:`Some pictures repeat here, so the words are what matter: "${target.name}" is the one to tap.`
+    };
+  } else {
+    // Tier 6: near-duplicate attributes (two shades of the same picture) in a wider field.
+    const n = 8;
+    const chosen = sample(READING_ATTR_ITEMS_6, n);
+    const target = rand(chosen);
+    return {
+      skillId:1, type:'single',
+      promptText:`Point to the ${target.name}.`,
+      visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:c.emoji})),
+      correctKey: target.name,
+      hintText:`Several of these look almost the same — read every word carefully: "${target.name}."`,
+      explanation:`Only the full description "${target.name}" matches — the others are very close, but not exact.`
+    };
+  }
+}
+
+function genMatch(skill){
+  const tier = skill.tier;
+  if(tier === 6){
+    // Tier 6: more abstract, academic vocabulary — one more choice than tier 5.
+    const n = 5;
+    const chosen = sample(VOCAB_WORDS_6, n);
+    const target = rand(chosen);
+    return {
+      skillId:2, type:'single',
+      promptText:`Which word means "${target.def}"?`,
+      visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.word, label:c.word, emoji:null})),
+      correctKey: target.word,
+      hintText:`Think about a word that means "${target.def}."`,
+      explanation:`"${target.word}" means "${target.def}."`
+    };
+  }
+  if(tier === 5){
+    // Tier 5: word-to-meaning instead of word-to-picture — real vocabulary, no picture crutch.
+    const n = 4;
+    const chosen = sample(VOCAB_WORDS, n);
+    const target = rand(chosen);
+    return {
+      skillId:2, type:'single',
+      promptText:`Which word means "${target.def}"?`,
+      visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.word, label:c.word, emoji:null})),
+      correctKey: target.word,
+      hintText:`Think about a word that means "${target.def}."`,
+      explanation:`"${target.word}" means "${target.def}."`
+    };
+  }
+  const n = tier===1?3:4;
+  let basePool;
+  if(tier===1) basePool = SHAPES.concat(ANIMALS, FOOD, VEHICLES);
+  else if(tier===2) basePool = ALL_NAMED;
+  else basePool = EMOTIONS.concat(PROFESSIONS, SCHOOL_OBJECTS, SPORTS);
+  const chosen = sample(basePool, n);
+  const target = rand(chosen);
+  return {
+    skillId:2, type:'single',
+    promptText: tier>=3 ? 'Which word matches what this shows?' : 'Which word matches the picture?',
+    visual:`<div class="big-emoji">${target.emoji}</div>`,
+    displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:null})),
+    correctKey: target.name,
+    hintText:`Say it out loud: ${target.name}`,
+    explanation:`The picture ${target.emoji} matches the word "${target.name}."`
+  };
+}
+
+function genCategory(skill){
+  const tier = skill.tier;
+  const basicGroups = [ANIMALS, VEHICLES, FOOD];
+  const extendedGroups = [ANIMALS, VEHICLES, FOOD, EMOTIONS, SCHOOL_OBJECTS, SPORTS, PROFESSIONS, WEATHER];
+  if(tier === 1){
+    const same = Math.random() < 0.5;
+    const g = rand(basicGroups);
+    const a = rand(g);
+    let b;
+    if(same){ b = a; } else { do { b = rand(g); } while(b.name === a.name); }
+    return {
+      skillId:3, type:'single',
+      promptText:'Are these the same, or different?',
+      visual:`<div class="pair-emoji"><span>${a.emoji}</span><span>${b.emoji}</span></div>`,
+      displayChoices:[{key:'same', label:'Same'}, {key:'different', label:'Different'}],
+      correctKey: same ? 'same' : 'different',
+      hintText: same ? 'Look closely — they look exactly alike.' : 'Look closely — one part is different.',
+      explanation: same ? 'They match! Both pictures are exactly the same.' : 'They are different! Look closely and you can see it.'
+    };
+  } else if(tier === 6){
+    // Tier 6: pick the word that does NOT belong among three real synonyms —
+    // harder than tier 5's single pair, since all four choices must be weighed at once.
+    const group = rand(WORD_GROUPS_6);
+    const choices = shuffle([...group.synonyms, group.odd]).map(c => ({key:c, label:c}));
+    return {
+      skillId:3, type:'single',
+      promptText:"Three of these words mean almost the same thing. Which one doesn't belong?",
+      visual:null,
+      displayChoices: choices,
+      correctKey: group.odd,
+      hintText:`Check each word against the others — three of them mean something similar.`,
+      explanation:`"${group.synonyms.join('", "')}" all mean something similar. "${group.odd}" means something different.`
+    };
+  } else if(tier === 5){
+    // Tier 5: synonyms and antonyms — real word relationships, not picture categories.
+    const pair = rand(WORD_PAIRS);
+    const askSynonym = Math.random() < 0.5;
+    const correct = askSynonym ? pair.synonym : pair.antonym;
+    const otherPairs = WORD_PAIRS.filter(p => p.word !== pair.word);
+    const distractorPool = shuffle(otherPairs.flatMap(p => [p.synonym, p.antonym]));
+    const distractors = distractorPool.slice(0, 3);
+    const choices = shuffle([correct, ...distractors]).map(c => ({key:c, label:c}));
+    return {
+      skillId:3, type:'single',
+      promptText: askSynonym
+        ? `Which word means almost the SAME as "${pair.word}"?`
+        : `Which word means the OPPOSITE of "${pair.word}"?`,
+      visual:null,
+      displayChoices: choices,
+      correctKey: correct,
+      hintText: askSynonym ? `Think of another way to say "${pair.word}."` : `Think of the opposite feeling or idea from "${pair.word}."`,
+      explanation: askSynonym
+        ? `"${pair.synonym}" means almost the same as "${pair.word}."`
+        : `"${pair.antonym}" is the opposite of "${pair.word}."`
+    };
+  } else {
+    const n = tier===2?3:tier===3?4:5;
+    const groups = tier===2 ? basicGroups : extendedGroups;
+    const mainGroup = rand(groups);
+    const others = groups.filter(g => g !== mainGroup);
+    const oddGroup = rand(others);
+    const mainItems = sample(mainGroup, n-1);
+    const oddItem = rand(oddGroup);
+    const all = shuffle(mainItems.concat([oddItem]));
+    return {
+      skillId:3, type:'single',
+      promptText:"Which one doesn't belong?",
+      visual:null,
+      displayChoices: all.map(c => ({key:c.name, label:c.name, emoji:c.emoji})),
+      correctKey: oddItem.name,
+      hintText:'Most of these belong to the same group. One is a different kind of thing.',
+      explanation:`"${oddItem.name}" doesn't belong — the rest are a different kind of thing.`
+    };
+  }
+}
+
+function genTwoStep(skill){
+  const tier = skill.tier;
+  const steps = tier<=2 ? 2 : (tier===6 ? 5 : tier===5 ? 4 : 3);
+  const n = tier===1?3:tier===2?4:(tier===6?7:tier===5?6:5);
+  const pool = tier<=2 ? shuffle(SHAPES.concat(ANIMALS)) : shuffle(SHAPES.concat(ANIMALS, SCHOOL_OBJECTS, SPORTS));
+  const chosen = sample(pool, n);
+  const targets = sample(chosen, steps);
+  const names = targets.map(t => t.name);
+  const promptText = names.length === 2
+    ? `Touch the ${names[0]}, then the ${names[1]}.`
+    : `Touch the ${names.slice(0,-1).join(', then the ')}, then the ${names[names.length-1]}.`;
+  return {
+    skillId:4, type:'sequence',
+    promptText,
+    visual:null,
+    displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:c.emoji})),
+    targetKeys: names,
+    hintText:`First tap the ${names[0]}.`,
+    explanation:`In order: ${targets.map((t,i) => `${i+1}) ${t.emoji} ${t.name}`).join(', ')}.`
+  };
+}
+
+function genSentence(skill){
+  const tier = skill.tier;
+  const bank = tier === 6 ? SENTENCES_TIER6 : tier === 5 ? SENTENCES_TIER5 : SENTENCES.filter(s => s.tier === tier);
+  const item = rand(bank);
+  const choices = shuffle([item.correct, ...item.distractors]).map(c => ({key:c, label:c}));
+  return {
+    skillId:5, type:'single',
+    promptText:`${item.text} ${item.q}`,
+    visual:`<div class="scene">${item.visual}</div>`,
+    displayChoices: choices,
+    correctKey: item.correct,
+    hintText:`Listen again: ${item.text}`,
+    explanation:`The sentence says: "${item.text}" So the answer is "${item.correct}."`
+  };
+}
+
+function genOrder(skill){
+  const tier = skill.tier;
+  const bank = tier<=2 ? SEQUENCES_3 : (tier===6 ? SEQUENCES_6 : tier===5 ? SEQUENCES_5 : SEQUENCES_4);
+  const seq = rand(bank);
+  const order = seq.steps.map(s => s.label);
+  return {
+    skillId:6, type:'sequence',
+    promptText: order.length===3
+      ? 'Tap the steps in order: first, next, last.'
+      : 'Tap the steps in order, from first to last.',
+    visual:null,
+    displayChoices: shuffle(seq.steps).map(s => ({key:s.label, label:s.label, emoji:s.emoji})),
+    targetKeys: order,
+    hintText:`Think about what happens first: ${order[0]}.`,
+    explanation:`The order is: ${order.map((o,i) => `${i+1}) ${o}`).join(', ')}.`
+  };
+}
+
+function genSocial(skill){
+  const tier = skill.tier;
+  const n = tier===1?2:tier===2?3:tier===3?3:4;
+  const item = tier === 6 ? rand(SOCIAL_SCENARIOS_TIER6) : tier === 5 ? rand(SOCIAL_SCENARIOS_TIER5) : rand(SOCIAL_SCENARIOS);
+  const others = shuffle(item.distractors).slice(0, Math.max(0, n-1));
+  const chosen = shuffle([item.correct, ...others]);
+  return {
+    skillId:7, type:'single',
+    promptText: item.scenario,
+    visual: item.emoji ? `<div class="big-emoji">${item.emoji}</div>` : null,
+    displayChoices: chosen.map(c => ({key:c, label:c})),
+    correctKey: item.correct,
+    hintText:'Think about what sounds kind and clear to say.',
+    explanation:`A good thing to say is: "${item.correct}"`
+  };
+}
+
+function genPassage(skill){
+  const tier = skill.tier;
+  const bank = tier === 6 ? PASSAGES_TIER6 : tier === 5 ? PASSAGES_TIER5 : PASSAGES.filter(p => p.tier === tier);
+  const item = rand(bank.length ? bank : PASSAGES);
+  const choices = shuffle([item.correct, ...item.distractors]).map(c => ({key:c, label:c}));
+  return {
+    skillId:8, type:'single',
+    promptText:`${item.text} ${item.q}`,
+    visual: item.visual ? `<div class="scene">${item.visual}</div>` : null,
+    displayChoices: choices,
+    correctKey: item.correct,
+    hintText:`Listen again: ${item.text}`,
+    explanation:`The passage says: "${item.text}" So the answer is "${item.correct}."`
+  };
+}
+
+function genBuildSentence(skill){
+  const tier = skill.tier;
+  const bank = tier === 6
+    ? SENTENCE_BUILD_TIER6
+    : tier === 5
+    ? SENTENCE_BUILD_TIER5
+    : SENTENCE_BUILD.filter(s => tier<=2 ? s.words.length<=5 : true);
+  const item = rand(bank.length ? bank : SENTENCE_BUILD);
+  const tiles = item.words.map((w,i) => ({key:`${w}__${i}`, label:w}));
+  if(tier >= 3 && tier < 6){
+    const extra = rand(['quickly','yesterday','maybe','loudly','carefully']);
+    tiles.push({key:`${extra}__extra`, label:extra});
+  }
+  if(tier === 6){
+    const extras = sample(['quickly','yesterday','maybe','loudly','carefully','suddenly'], 2);
+    extras.forEach(extra => tiles.push({key:`${extra}__extra`, label:extra}));
+  }
+  const targetKeys = item.words.map((w,i) => `${w}__${i}`);
+  return {
+    skillId:9, type:'sequence',
+    promptText:'Tap the words in order to build the sentence.',
+    visual:null,
+    displayChoices: shuffle(tiles).map(t => ({key:t.key, label:t.label})),
+    targetKeys,
+    hintText:`The sentence starts with "${item.words[0]}."`,
+    explanation:`The sentence is: "${item.words.join(' ')}."`
+  };
+}
+
+function genMissions(skill){
+  const tier = skill.tier;
+  const bank = INSTRUCTION_SETS.filter(s => s.tier === tier);
+  const item = rand(bank.length ? bank : INSTRUCTION_SETS);
+  const order = item.steps.map(s => s.label);
+  return {
+    skillId:10, type:'sequence',
+    promptText:`${item.text} Now tap the steps in the order they happen.`,
+    visual:null,
+    displayChoices: shuffle(item.steps).map(s => ({key:s.label, label:s.label, emoji:s.emoji})),
+    targetKeys: order,
+    hintText:`Listen again: ${item.text}`,
+    explanation:`The order is: ${order.map((o,i) => `${i+1}) ${o}`).join(', ')}.`
+  };
+}
+
+function genFigurative(skill){
+  if(skill.tier === 6){
+    // Tier 6: match the idiom to the situation it fits, not just its definition —
+    // using the expression, one step beyond just knowing what it means.
+    const item = rand(IDIOMS_TIER6);
+    const otherItem = rand(IDIOMS_TIER6.filter(i => i.idiom !== item.idiom));
+    const choices = shuffle([item.scenario, item.wrongScenario, otherItem.scenario]).map(c => ({key:c, label:c}));
+    return {
+      skillId:11, type:'single',
+      promptText:`Which situation fits the expression "${item.idiom}"?`,
+      visual:null,
+      displayChoices: choices,
+      correctKey: item.scenario,
+      hintText:`Think about when someone would actually say "${item.idiom}."`,
+      explanation:`"${item.idiom}" fits this situation: ${item.scenario}`
+    };
+  }
+  const item = rand(IDIOMS);
+  const choices = shuffle([item.meaning, item.wrongLiteral]);
+  // add one more plausible-but-wrong option so it's not a 50/50 guess
+  const otherIdiom = rand(IDIOMS.filter(i => i.idiom !== item.idiom));
+  const finalChoices = shuffle([item.meaning, item.wrongLiteral, otherIdiom.meaning]).map(c => ({key:c, label:c}));
+  return {
+    skillId:11, type:'single',
+    promptText:`People say: "${item.idiom}" What does that really mean?`,
+    visual:null,
+    displayChoices: finalChoices,
+    correctKey: item.meaning,
+    hintText:`People don't mean this one word-for-word — think about what they're really telling you.`,
+    explanation:`"${item.idiom}" is an expression. It really means: "${item.meaning}." People don't mean it word-for-word.`
+  };
+}
+
+function genParagraph(skill){
+  const tier = skill.tier;
+  const bank = tier === 6 ? PARAGRAPH_SETS_TIER6 : PARAGRAPH_SETS.filter(p => p.tier === tier);
+  const item = rand(bank.length ? bank : PARAGRAPH_SETS);
+  const order = item.sentences;
+  return {
+    skillId:12, type:'sequence',
+    promptText:'Tap the sentences in order to build the paragraph.',
+    visual:null,
+    displayChoices: shuffle(item.sentences).map(s => ({key:s, label:s})),
+    targetKeys: order,
+    hintText:`The paragraph starts with: "${order[0]}"`,
+    explanation:`In order: ${order.join(' ')}`
+  };
+}
+
+function genCauseEffect(skill){
+  const tier = skill.tier;
+  if(tier === 6){
+    // Tier 6: a two-step chain — the middle effect is also the cause of the final outcome.
+    const item = rand(CAUSE_EFFECT_ITEMS_6);
+    const finalChoices = shuffle([item.chain[2], ...item.wrongEnds]).map(c => ({key:c, label:c}));
+    return {
+      skillId:13, type:'single',
+      promptText:`${item.chain[0]} Because of that, ${item.chain[1].charAt(0).toLowerCase()}${item.chain[1].slice(1)} What happened next?`,
+      visual:null,
+      displayChoices: finalChoices,
+      correctKey: item.chain[2],
+      hintText:`There are two steps here — think about what the SECOND event would lead to.`,
+      explanation:`The chain: "${item.chain[0]}" → "${item.chain[1]}" → "${item.chain[2]}."`
+    };
+  }
+  const bank = CAUSE_EFFECT_ITEMS.filter(i => i.tier === tier);
+  const item = rand(bank.length ? bank : CAUSE_EFFECT_ITEMS);
+  const finalChoices = shuffle([item.effect, ...item.wrongEffects]).map(c => ({key:c, label:c}));
+  return {
+    skillId:13, type:'single',
+    promptText:`${item.cause} What happened because of that?`,
+    visual:null,
+    displayChoices: finalChoices,
+    correctKey: item.effect,
+    hintText:`Think about what would naturally happen next, not something unrelated.`,
+    explanation:`"${item.cause}" → "${item.effect}." One thing caused the other.`
+  };
+}
+
+function genMainIdea(skill){
+  const tier = skill.tier;
+  const bank = tier === 6 ? MAIN_IDEA_SETS_6 : MAIN_IDEA_SETS.filter(i => i.tier === tier);
+  const item = rand(bank.length ? bank : MAIN_IDEA_SETS);
+  const finalChoices = shuffle([item.correct, ...item.wrongs]).map(c => ({key:c, label:c}));
+  return {
+    skillId:14, type:'single',
+    promptText:`${item.text} What is this mostly about?`,
+    visual:null,
+    displayChoices: finalChoices,
+    correctKey: item.correct,
+    hintText:`Think about the whole paragraph, not just one small detail from it.`,
+    explanation:`The whole paragraph is mainly about: "${item.correct}."`
+  };
+}
+
+/* =========================================================
+   TIERS 7 & 8 — added once every skill had been mastered at tier 6.
+   Harder than anything before: more choices, longer passages, inference
+   instead of lookup, no cue words, multi-step reasoning. Each bank holds
+   several items so four-in-a-row can't be reached by memorizing.
+   ========================================================= */
+const _lastPick = {};
+function pickFresh(bank, key){
+  if(bank.length < 2) return bank[0];
+  let it; let guard = 0;
+  do { it = rand(bank); guard++; } while(_lastPick[key] === it && guard < 20);
+  _lastPick[key] = it;
+  return it;
+}
+
+// Point & Tap 7/8: every choice shares one picture; three separate words decide it.
+const ATTR_SIZES = ['small','big'], ATTR_PATTERNS = ['striped','spotted'], ATTR_COLORS = ['blue','red'];
+const ATTR_COLORS_8 = ['blue','red','green'];
+
+// Picture & Word 7 (definition) and 8 (fill in the missing word)
+const VOCAB_WORDS_7 = [
+  {word:'meticulous', def:'paying close attention to every small detail', gap:'She was ___ about her homework, checking every answer twice.'},
+  {word:'abundant', def:'more than enough', gap:'Apples were ___ this year, so every basket was full.'},
+  {word:'inevitable', def:'certain to happen', gap:'With dark clouds overhead, rain was ___.'},
+  {word:'perplexed', def:'confused and unsure what to think', gap:'He looked ___ at the strange puzzle and could not figure it out.'},
+  {word:'authentic', def:'real, not fake', gap:'The museum’s coin was ___, not a copy.'},
+  {word:'flexible', def:'able to change when needed', gap:'The plan was ___, so it could change if the weather turned bad.'},
+  {word:'vital', def:'extremely important and necessary', gap:'Water is ___ for plants. They cannot live without it.'},
+  {word:'compromise', def:'to agree by each giving up a little', gap:'To reach a fair deal, both sides had to ___.'}
+];
+
+// Same or Different 7/8: find the item that does not belong in a named (7) or hidden (8) group
+const ODD_GROUPS_7 = [
+  {label:'mammals', members:['dolphin','bat','whale','elephant'], odd:'shark', why:'A shark is a fish, not a mammal.'},
+  {label:'insects', members:['ant','beetle','butterfly','bee'], odd:'spider', why:'A spider has eight legs, so it is not an insect.'},
+  {label:'things with wheels', members:['bicycle','wagon','skateboard','scooter'], odd:'sailboat', why:'A sailboat floats on water, with no wheels.'},
+  {label:'things that need electricity', members:['lamp','toaster','television','computer'], odd:'candle', why:'A candle burns wax. It does not need electricity.'},
+  {label:'reptiles', members:['snake','lizard','turtle','crocodile'], odd:'frog', why:'A frog is an amphibian, not a reptile.'},
+  {label:'instruments you blow into', members:['flute','trumpet','clarinet','trombone'], odd:'violin', why:'A violin is played with a bow, not blown into.'}
+];
+
+const SENTENCES_TIER7 = [
+  {text:'Dad checked the weather report, then packed sunscreen, sunglasses, and swim shorts into the trunk of the car.', visual:'🚗🧴🕶️', q:'Where is the family most likely going?', correct:'To the beach', distractors:['To a ski resort','To school']},
+  {text:'Although Lena was nervous about the spelling bee, she practiced her list every night, and by Friday she could spell every word without looking.', visual:'🐝📝', q:'How did Lena get ready?', correct:'She practiced a little every night', distractors:['She skipped practice because she was nervous','She only looked at the list on Friday']},
+  {text:'The library is quiet on weekday mornings, but on Saturdays the children’s room fills up with families for story time.', visual:'📚👨‍👩‍👧', q:'When is the children’s room busiest?', correct:'On Saturdays', distractors:['On weekday mornings','Every night']},
+  {text:'Because the baker ran out of flour, she could only make half as many loaves as usual, so the shelves were empty by noon.', visual:'🥖🌾', q:'Why were the shelves empty by noon?', correct:'She made fewer loaves because she ran out of flour', distractors:['She did not sell anything','She closed the bakery early']}
+];
+const SENTENCES_TIER8 = [
+  {text:'Marcus wanted a game that cost twenty dollars. He had saved twelve dollars from his allowance, and his aunt gave him five more for his birthday.', visual:'🎮💵', q:'Does Marcus have enough money yet?', correct:'No, he is still three dollars short', distractors:['Yes, he has exactly enough','No, he is still eight dollars short']},
+  {text:'The hikers started at sunrise because the trail was long. By noon they reached the lake, and they decided to head back before the afternoon storms the ranger had warned them about.', visual:'🥾🏞️⛈️', q:'Why did the hikers turn around after noon?', correct:'Storms were expected later in the day', distractors:['They were bored of the lake','The trail was closed']},
+  {text:'Priya’s brother said he would take out the trash, but when Priya got home the bin was still full. She sighed, tied up the bag herself, and carried it outside without saying a word.', visual:'🗑️😮‍💨', q:'How was Priya probably feeling?', correct:'Annoyed, but she handled it herself', distractors:['Thrilled with her brother','Confused about what trash is']},
+  {text:'Unlike frogs, which start life in water and later live on land, lizards hatch on land and stay there their whole lives.', visual:'🐸🦎', q:'Where do lizards live their whole lives?', correct:'On land', distractors:['In water','First in water, then on land']}
+];
+
+const SEQUENCES_7 = [
+  {steps:[{label:'Preheat the oven',emoji:'🔥'},{label:'Mix the butter and sugar',emoji:'🥣'},{label:'Add the eggs',emoji:'🥚'},{label:'Stir in the flour',emoji:'🌾'},{label:'Scoop dough onto a tray',emoji:'🍪'},{label:'Bake for ten minutes',emoji:'⏲️'},{label:'Let them cool',emoji:'❄️'}]},
+  {steps:[{label:'A butterfly lays an egg',emoji:'🥚'},{label:'A caterpillar hatches',emoji:'🐛'},{label:'The caterpillar eats leaves',emoji:'🍃'},{label:'It forms a chrysalis',emoji:'🛖'},{label:'It changes inside',emoji:'✨'},{label:'The butterfly breaks out',emoji:'🦋'},{label:'It dries its wings',emoji:'☀️'}]},
+  {steps:[{label:'Sort the clothes',emoji:'🧺'},{label:'Load the washer',emoji:'🫧'},{label:'Add the soap',emoji:'🧼'},{label:'Start the machine',emoji:'▶️'},{label:'Move clothes to the dryer',emoji:'♨️'},{label:'Fold them',emoji:'👕'},{label:'Put them in the drawers',emoji:'🗄️'}]},
+  {steps:[{label:'Pick a topic',emoji:'💡'},{label:'Gather facts',emoji:'🔎'},{label:'Make a poster',emoji:'🖍️'},{label:'Practice out loud',emoji:'🗣️'},{label:'Present to the class',emoji:'🎤'},{label:'Answer questions',emoji:'🙋'},{label:'Say thank you',emoji:'🙏'}]}
+];
+const SEQUENCES_8 = [
+  {steps:[{label:'Draw a plan',emoji:'📐'},{label:'Measure the boards',emoji:'📏'},{label:'Saw the pieces',emoji:'🪚'},{label:'Sand the edges',emoji:'🧽'},{label:'Nail the walls together',emoji:'🔨'},{label:'Add the roof',emoji:'🏠'},{label:'Paint it',emoji:'🎨'},{label:'Hang it in a tree',emoji:'🌳'}]},
+  {steps:[{label:'Write the letter',emoji:'✍️'},{label:'Fold it',emoji:'📄'},{label:'Put it in an envelope',emoji:'✉️'},{label:'Write the address',emoji:'🏷️'},{label:'Add a stamp',emoji:'📮'},{label:'Drop it in a mailbox',emoji:'📬'},{label:'The mail carrier picks it up',emoji:'🚚'},{label:'It arrives at the home',emoji:'🏡'}]},
+  {steps:[{label:'The sun heats the ocean',emoji:'☀️'},{label:'Water evaporates',emoji:'💨'},{label:'Vapor rises and cools',emoji:'⬆️'},{label:'Clouds form',emoji:'☁️'},{label:'Rain falls',emoji:'🌧️'},{label:'Water flows into rivers',emoji:'🏞️'},{label:'Rivers return to the sea',emoji:'🌊'},{label:'The cycle begins again',emoji:'🔄'}]},
+  {steps:[{label:'Ask a question',emoji:'❓'},{label:'Make a guess',emoji:'💭'},{label:'Plan the test',emoji:'🗒️'},{label:'Gather supplies',emoji:'🧪'},{label:'Run the test',emoji:'🔬'},{label:'Write down the results',emoji:'📊'},{label:'Compare with your guess',emoji:'⚖️'},{label:'Share what you learned',emoji:'📣'}]}
+];
+
+const SOCIAL_SCENARIOS_TIER7 = [
+  {scenario:'A friend wants to borrow your favorite book, but last time they returned a different book with a bent cover. What could you say?', emoji:'📘', correct:'I’d like to lend it, but please keep it safe and bring it back by Friday.', distractors:['No, you ruin everything.','[Say yes, then feel upset about it later]','[Pretend you do not own it]']},
+  {scenario:'You accidentally break a neighbor’s flowerpot while playing ball. What is the best thing to do?', emoji:'🪴', correct:'Tell them what happened and say sorry.', distractors:['Leave quietly and hope they don’t notice.','Say another kid did it.','Say it was already cracked.']},
+  {scenario:'Your teacher says your story needs more details. How could you respond?', emoji:'📝', correct:'Thank you, I’ll add more details.', distractors:['This is a waste of time.','[Rip up the paper]','You just don’t like me.']},
+  {scenario:'Two friends are arguing, and both ask you to take their side. What is a good way to respond?', emoji:'🗣️', correct:'I care about both of you. Maybe each of you can explain how you feel.', distractors:['Pick whichever one is more popular.','Tell everyone else about the fight.','[Avoid both of them forever]']}
+];
+const SOCIAL_SCENARIOS_TIER8 = [
+  {scenario:'A friend tells you a secret and asks you not to tell anyone. Later, another friend asks you about it. What should you say?', emoji:'🤫', correct:'I’m sorry, but I promised I wouldn’t share that.', distractors:['Okay, I’ll tell you, but don’t tell anyone.','Make up a different story.','Tell everyone, since you were curious.']},
+  {scenario:'In a group project, one member isn’t doing their part. What is a respectful first step?', emoji:'👥', correct:'Ask them privately if they need help, and explain what is left to do.', distractors:['Complain loudly to the whole class.','Do all their work and say nothing.','Take their name off the project.']},
+  {scenario:'Someone says something that hurts your feelings, but you can tell they didn’t mean to. How could you respond?', emoji:'💔', correct:'When you said that, it hurt my feelings. I think you didn’t mean it.', distractors:['Say something mean back to make it even.','Pretend it never happened and stay upset.','Never talk to them again.']},
+  {scenario:'You are invited to two parties on the same day. What is a considerate way to decide?', emoji:'🎉', correct:'Pick one, and kindly tell the other host why you can’t come.', distractors:['Say yes to both and skip one without telling.','Ignore both invitations.','Tell each host the other party is boring.']}
+];
+
+const PASSAGES_TIER7 = [
+  {text:'Sam’s dog kept pacing by the door and whining. Sam checked the clock and realized he had forgotten the evening walk.', visual:'🐕🚪⏰', q:'Why was the dog whining?', correct:'It wanted its walk', distractors:['It was hungry for breakfast','It was afraid of the clock']},
+  {text:'The garden had been dry for two weeks, and the tomato leaves had started to droop. On Saturday, Nora filled the watering can three times, and by Sunday the leaves were standing up again.', visual:'🍅💧', q:'What made the leaves stand up again?', correct:'Being watered', distractors:['Cold weather','Picking the tomatoes']},
+  {text:'Ben put his bike helmet on the shelf as soon as he got home. His mom noticed a long scratch across the top and said she was glad he had worn it.', visual:'🚲⛑️', q:'What probably happened to Ben?', correct:'He fell off his bike while wearing the helmet', distractors:['He never rides his bike','His mom scratched the helmet']},
+  {text:'The movie theater was nearly empty. The show started at noon on a school day, and most kids were still in class.', visual:'🎬🏫', q:'Why was the theater nearly empty?', correct:'Most kids were at school', distractors:['The movie was cancelled','The theater was closed']}
+];
+const PASSAGES_TIER8 = [
+  {text:'Mr. Adams told the class that the field trip would happen only if everyone returned their permission slips by Friday. On Friday morning, twenty-three of the twenty-four students had handed theirs in.', visual:'🚌📄', q:'What can we tell from this?', correct:'The trip is not certain yet because one slip is missing', distractors:['The trip is cancelled for sure','Everyone returned their slip']},
+  {text:'Maya’s grandmother lives far away, so they rarely visit in person. Every Sunday they talk on a video call, and Maya shows her whatever she drew that week.', visual:'💻👵🎨', q:'How do Maya and her grandmother stay close?', correct:'With weekly video calls', distractors:['By visiting every Sunday','By writing letters every day']},
+  {text:'The old lighthouse has not been needed for years. Ships now use satellites to find their way, so no one needs its lamp as a warning. Still, the town keeps it because tourists love to climb it.', visual:'🗼🚢🛰️', q:'Why does the town keep the lighthouse?', correct:'Tourists enjoy visiting it', distractors:['Ships still depend on its light','It controls the satellites']},
+  {text:'Leo was sure he had forgotten his lunch, but when he opened his backpack he found a sandwich and a note that said, “Good luck on the test! — Dad.”', visual:'🎒🥪📝', q:'Who packed Leo’s lunch?', correct:'His dad', distractors:['Leo himself','His teacher']}
+];
+
+const SENTENCE_BUILD_TIER7 = [
+  {words:['After','the','rain','stopped,','we','played','soccer','in','the','muddy','park.']},
+  {words:['My','older','sister','always','reads','a','book','before','she','goes','to','sleep.']},
+  {words:['Because','the','road','was','closed,','the','bus','took','a','different','route.']},
+  {words:['The','scientist','measured','the','water','before','adding','the','salt.']}
+];
+const SENTENCE_BUILD_TIER8 = [
+  {words:['Although','she','was','tired,','Priya','finished','her','project','before','dinner','because','it','was','due','tomorrow.']},
+  {words:['When','the','alarm','rang,','the','students','lined','up','quietly','and','walked','outside','together.']},
+  {words:['Whenever','it','snows,','my','brother','and','I','build','a','tiny','snowman','near','the','fence.']},
+  {words:['If','you','leave','your','shoes','by','the','door,','nobody','will','trip','over','them.']}
+];
+const EXTRA_TILES = ['quickly','yesterday','maybe','loudly','suddenly','never','almost','often'];
+
+const IDIOMS_TIER7 = [
+  {idiom:'Don’t spill the beans.', scenario:'You are planning a surprise party, and someone almost tells the birthday girl about it.', wrongScenario:'You drop a can of beans on the kitchen floor.'},
+  {idiom:'We need to break the ice.', scenario:'Everyone at the new club meeting is quiet, so someone tells a funny joke to get people talking.', wrongScenario:'A pond has frozen and someone is cracking it with a hammer.'},
+  {idiom:'That bike costs an arm and a leg.', scenario:'You see a bike in a shop window with a very high price tag.', wrongScenario:'A bike shop is giving away free bikes.'},
+  {idiom:'You bit off more than you can chew.', scenario:'He agreed to do five big projects at once and now cannot finish any of them.', wrongScenario:'He took a huge bite of a sandwich and is chewing happily.'},
+  {idiom:'Hold your horses!', scenario:'A friend wants to rush into a decision, so you ask them to slow down and wait.', wrongScenario:'A cowboy is leading horses into the barn.'},
+  {idiom:'It’s time to face the music.', scenario:'He broke a window and now has to tell his parents what he did.', wrongScenario:'A band is getting ready to play a concert.'}
+];
+
+const PARAGRAPH_SETS_TIER7 = [
+  {sentences:['Tomas noticed that his plant’s leaves were turning yellow.','He read that too much water can hurt a plant.','He moved the pot to the window and watered it only once a week.','After a few weeks, new green leaves began to grow.','Tomas felt proud that he had saved his plant.']},
+  {sentences:['The town’s old playground was falling apart.','Neighbors held a bake sale to raise money.','They collected enough to buy new swings and a slide.','On opening day, kids lined up to try them out.','The playground became the busiest place in town.']},
+  {sentences:['Ava’s kite got stuck in a tall tree.','She tried to shake the branch, but it was too high.','Her neighbor brought a long ladder from his garage.','Together, they carefully lifted the kite down.','Ava thanked him with a handful of cookies.']}
+];
+const PARAGRAPH_SETS_TIER8 = [
+  {sentences:['Ruby’s team had never won a single soccer game.','Their coach suggested they practice passing instead of just kicking hard.','For weeks, they worked on passing drills after school.','In the next game, the ball moved smoothly down the field.','Ruby scored the first goal of the season.','The team celebrated their very first win together.']},
+  {sentences:['A storm knocked out the power in the neighborhood overnight.','In the morning, the fridge was warm and the clocks were blinking.','Mom called the power company and was told the repair would take most of the day.','So Dad packed the food into coolers filled with ice.','By evening, the crews had fixed the broken lines.','The lights flickered back on, and everyone cheered.']},
+  {sentences:['Jin wanted to ride a bike without training wheels.','His father took the training wheels off on Saturday morning.','Jin wobbled and fell several times in the driveway.','His father ran beside him, holding the seat steady.','Slowly, Jin found his balance on his own.','By lunchtime, he was riding all the way down the street.']}
+];
+
+// Cause & Effect 7/8: four-event chains. 7 = predict the end; 8 = find the event that started it all.
+const CAUSE_CHAINS_78 = [
+  {chain:['A heavy snowstorm hit the town overnight.','The roads were too icy for the school buses.','The schools announced a snow day.','Kids spent the day sledding on the hill.'], wrongEnds:['Everyone had to go to school early.','The snow melted by noon.'], wrongStarts:['Kids built a new sled.','A teacher called in sick.','The school bought new buses.']},
+  {chain:['The farmer forgot to close the barn door.','The chickens wandered into the garden.','They ate most of the vegetables.','The farmer had to buy vegetables from the market.'], wrongEnds:['The chickens grew new vegetables.','The garden grew twice as big.'], wrongStarts:['The farmer bought new chickens.','The market ran out of vegetables.','A storm broke the fence.']},
+  {chain:['Jada stayed up late playing video games.','She was very sleepy at school the next day.','She had trouble paying attention in class.','She missed some of the directions for the homework.'], wrongEnds:['She finished the homework early.','The teacher gave her extra recess.'], wrongStarts:['The teacher changed the homework.','Jada lost her pencil.','Class started late.']},
+  {chain:['The city planted new trees along Main Street.','The trees gave shade on hot days.','More people chose to walk down Main Street.','Shops on Main Street got more customers.'], wrongEnds:['The shops closed because of the trees.','The street became empty.'], wrongStarts:['The shops put up bigger signs.','The weather got cooler.','A new parking lot opened.']}
+];
+
+const MAIN_IDEA_SETS_7 = [
+  {text:'Bees visit flowers to collect nectar. As they move from flower to flower, pollen sticks to their bodies. This pollen helps new plants grow.', correct:'Bees help plants grow while they collect nectar.', wrongs:['Bees like to sleep inside flowers.','Nectar is the only food in the world.']},
+  {text:'Our school started a recycling program in September. Each classroom now has a blue bin for paper, and the cafeteria collects cans. So far, the school has cut its trash in half.', correct:'The school’s recycling program is reducing trash.', wrongs:['Classrooms need more paper.','The cafeteria serves cans for lunch.']},
+  {text:'Many animals get ready for winter in different ways. Bears eat a lot and sleep, birds fly south, and squirrels hide nuts to eat later.', correct:'Animals prepare for winter in different ways.', wrongs:['Bears are the best at winter.','All animals fly south.']}
+];
+const MAIN_IDEA_SETS_8 = [
+  {text:'The giant panda spends about twelve hours a day eating bamboo. Its strong jaws can crush tough stems. Even though pandas are classified as meat-eaters, nearly all of what they eat is plant material.', correct:'Pandas are built to eat bamboo, even though they are classed as meat-eaters.', wrongs:['Pandas have strong jaws.','Pandas spend twelve hours a day eating.']},
+  {text:'When Jamal first joined the swim team, he could barely float. He took extra lessons on weekends and practiced his kicks every night. A year later, he swam his first full race without stopping.', correct:'Jamal worked hard and improved a lot at swimming.', wrongs:['Jamal took lessons on weekends.','Swim races are very long.']},
+  {text:'Before refrigerators, people kept food from spoiling with salt, smoke, or ice. Salt pulled water out of meat, smoke added flavor and protected it, and ice kept things cold. These methods let families store food for months.', correct:'People once used several methods to keep food from spoiling.', wrongs:['Salt makes meat taste better.','Families invented the refrigerator.']}
+];
+
+INSTRUCTION_SETS.push(
+  {tier:7, text:'On Saturday, Omar cleaned his room. He picked up the toys, made his bed, put dirty clothes in the hamper, sorted his books, dusted the shelves, vacuumed the floor, and finally opened the window to let in fresh air.', steps:[{label:'Pick up the toys',emoji:'🧸'},{label:'Make the bed',emoji:'🛏️'},{label:'Put dirty clothes in the hamper',emoji:'🧺'},{label:'Sort the books',emoji:'📚'},{label:'Dust the shelves',emoji:'🪶'},{label:'Vacuum the floor',emoji:'🧹'},{label:'Open the window',emoji:'🪟'}]},
+  {tier:7, text:'Before her party, Tina wrote the guest list, sent the invitations, bought the snacks, blew up the balloons, set the table, greeted her guests, and finally cut the cake.', steps:[{label:'Write the guest list',emoji:'📝'},{label:'Send the invitations',emoji:'💌'},{label:'Buy the snacks',emoji:'🛒'},{label:'Blow up the balloons',emoji:'🎈'},{label:'Set the table',emoji:'🍽️'},{label:'Greet the guests',emoji:'👋'},{label:'Cut the cake',emoji:'🎂'}]},
+  {tier:8, text:'To make a poster for the science fair, Kai chose a topic, researched it at the library, wrote a short summary, drew a diagram, cut out the pictures, glued everything onto the board, practiced his speech, and presented it to the judges.', steps:[{label:'Choose a topic',emoji:'💡'},{label:'Research it at the library',emoji:'🏛️'},{label:'Write a short summary',emoji:'📝'},{label:'Draw a diagram',emoji:'📐'},{label:'Cut out the pictures',emoji:'✂️'},{label:'Glue everything onto the board',emoji:'🧴'},{label:'Practice the speech',emoji:'🗣️'},{label:'Present it to the judges',emoji:'🏅'}]},
+  {tier:8, text:'The family planned a camping trip. They picked a campsite, checked the weather, packed the car, drove to the park, set up the tent, built a campfire, roasted marshmallows, and finally put out the fire before bed.', steps:[{label:'Pick a campsite',emoji:'📍'},{label:'Check the weather',emoji:'🌤️'},{label:'Pack the car',emoji:'🚗'},{label:'Drive to the park',emoji:'🛣️'},{label:'Set up the tent',emoji:'⛺'},{label:'Build a campfire',emoji:'🔥'},{label:'Roast marshmallows',emoji:'🍡'},{label:'Put out the fire',emoji:'🪣'}]}
+);
+
+/* ---- generators for tier 7 and 8 (dispatched from newItem) ---- */
+const HIGH_GEN = {
+  1(skill){
+    const t = skill.tier;
+    const colors = t === 7 ? ATTR_COLORS : ATTR_COLORS_8;
+    const objs = t === 7 ? [{n:'fish',e:'🐟'}] : [{n:'kite',e:'🪁'},{n:'balloon',e:'🎈'}];
+    const all = [];
+    objs.forEach(o => ATTR_SIZES.forEach(s => ATTR_PATTERNS.forEach(p => colors.forEach(c => all.push({name:`${s} ${p} ${c} ${o.n}`, emoji:o.e})))));
+    const chosen = sample(all, t === 7 ? 8 : 10);
+    const target = rand(chosen);
+    return {
+      skillId:1, type:'single', promptText:`Point to the ${target.name}.`, visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:c.emoji})),
+      correctKey: target.name,
+      hintText:`Check three things in each description — size, pattern, and color: "${target.name}."`,
+      explanation:`Only "${target.name}" matches all three words. The others are the same in one or two ways, not all three.`
+    };
+  },
+  2(skill){
+    if(skill.tier === 7){
+      const chosen = sample(VOCAB_WORDS_7, 6); const target = rand(chosen);
+      return { skillId:2, type:'single', promptText:`Which word means "${target.def}"?`, visual:null,
+        displayChoices: shuffle(chosen).map(c => ({key:c.word, label:c.word, emoji:null})), correctKey: target.word,
+        hintText:`Think about a word that means "${target.def}."`, explanation:`"${target.word}" means "${target.def}."` };
+    }
+    const chosen = sample(VOCAB_WORDS_7, 6); const target = rand(chosen);
+    return { skillId:2, type:'single', promptText:`Which word fits the sentence? ${target.gap}`, visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.word, label:c.word, emoji:null})), correctKey: target.word,
+      hintText:`"${target.word}" means "${target.def}." Does that fit the sentence?`,
+      explanation:`"${target.word}" means "${target.def}," so it fits: ${target.gap.replace('___', target.word)}` };
+  },
+  3(skill){
+    const g = pickFresh(ODD_GROUPS_7, 'odd');
+    if(skill.tier === 7){
+      const choices = shuffle([...sample(g.members, 3), g.odd]).map(c => ({key:c, label:c}));
+      return { skillId:3, type:'single', promptText:`Three of these are ${g.label}. Which one is NOT?`, visual:null,
+        displayChoices: choices, correctKey: g.odd, hintText:`Ask yourself: which one is NOT ${g.label}?`, explanation:`${g.why}` };
+    }
+    const choices = shuffle([...sample(g.members, 4), g.odd]).map(c => ({key:c, label:c}));
+    return { skillId:3, type:'single', promptText:`Four of these belong to the same group. Which one does not? Work out the group first.`, visual:null,
+      displayChoices: choices, correctKey: g.odd, hintText:`Find what four of them have in common, then spot the one left out.`,
+      explanation:`The group is ${g.label}. ${g.why}` };
+  },
+  4(skill){
+    const t = skill.tier;
+    const steps = t === 7 ? 6 : 7, n = t === 7 ? 8 : 9;
+    const chosen = sample(shuffle(SHAPES.concat(ANIMALS, SCHOOL_OBJECTS, SPORTS)), n);
+    const targets = sample(chosen, steps); const names = targets.map(x => x.name);
+    return { skillId:4, type:'sequence',
+      promptText:`Touch the ${names.slice(0,-1).join(', then the ')}, then the ${names[names.length-1]}.`, visual:null,
+      displayChoices: shuffle(chosen).map(c => ({key:c.name, label:c.name, emoji:c.emoji})), targetKeys:names,
+      hintText:`First tap the ${names[0]}, then the ${names[1]}.`,
+      explanation:`In order: ${targets.map((x,i) => `${i+1}) ${x.emoji} ${x.name}`).join(', ')}.` };
+  },
+  5(skill){
+    const item = pickFresh(skill.tier === 7 ? SENTENCES_TIER7 : SENTENCES_TIER8, 'sent'+skill.tier);
+    const choices = shuffle([item.correct, ...item.distractors]).map(c => ({key:c, label:c}));
+    return { skillId:5, type:'single', promptText:`${item.text} ${item.q}`, visual:`<div class="scene">${item.visual}</div>`,
+      displayChoices: choices, correctKey: item.correct, hintText:`Listen again: ${item.text}`,
+      explanation:`The sentence says: "${item.text}" So the answer is "${item.correct}."` };
+  },
+  6(skill){
+    const seq = pickFresh(skill.tier === 7 ? SEQUENCES_7 : SEQUENCES_8, 'seq'+skill.tier);
+    const order = seq.steps.map(s => s.label);
+    return { skillId:6, type:'sequence', promptText:'Tap the steps in order, from first to last.', visual:null,
+      displayChoices: shuffle(seq.steps).map(s => ({key:s.label, label:s.label, emoji:s.emoji})), targetKeys: order,
+      hintText:`Think about what happens first: ${order[0]}.`, explanation:`The order is: ${order.map((o,i) => `${i+1}) ${o}`).join(', ')}.` };
+  },
+  7(skill){
+    const item = pickFresh(skill.tier === 7 ? SOCIAL_SCENARIOS_TIER7 : SOCIAL_SCENARIOS_TIER8, 'soc'+skill.tier);
+    return { skillId:7, type:'single', promptText:item.scenario, visual: item.emoji ? `<div class="big-emoji">${item.emoji}</div>` : null,
+      displayChoices: shuffle([item.correct, ...item.distractors]).map(c => ({key:c, label:c})), correctKey:item.correct,
+      hintText:'Think about what is kind, honest, and respectful to everyone.', explanation:`A good thing to say is: "${item.correct}"` };
+  },
+  8(skill){
+    const item = pickFresh(skill.tier === 7 ? PASSAGES_TIER7 : PASSAGES_TIER8, 'pas'+skill.tier);
+    return { skillId:8, type:'single', promptText:`${item.text} ${item.q}`, visual:`<div class="scene">${item.visual}</div>`,
+      displayChoices: shuffle([item.correct, ...item.distractors]).map(c => ({key:c, label:c})), correctKey:item.correct,
+      hintText:`The answer is not stated word-for-word. Put the clues together: ${item.text}`,
+      explanation:`Putting the clues together: "${item.text}" So the answer is "${item.correct}."` };
+  },
+  9(skill){
+    const t = skill.tier;
+    const item = pickFresh(t === 7 ? SENTENCE_BUILD_TIER7 : SENTENCE_BUILD_TIER8, 'bld'+t);
+    const tiles = item.words.map((w,i) => ({key:`${w}__${i}`, label:w}));
+    const lower = item.words.map(w => w.toLowerCase().replace(/[^a-z]/g,''));
+    sample(EXTRA_TILES.filter(x => !lower.includes(x)), t === 7 ? 2 : 3).forEach(x => tiles.push({key:`${x}__extra`, label:x}));
+    return { skillId:9, type:'sequence', promptText:'Tap the words in order to build the sentence. Not every word is used.', visual:null,
+      displayChoices: shuffle(tiles).map(x => ({key:x.key, label:x.label})), targetKeys: item.words.map((w,i) => `${w}__${i}`),
+      hintText:`The sentence starts with "${item.words[0]}."`, explanation:`The sentence is: "${item.words.join(' ')}"` };
+  },
+  11(skill){
+    if(skill.tier === 7){
+      const item = pickFresh(IDIOMS_TIER7, 'id7');
+      const others = sample(IDIOMS_TIER7.filter(i => i !== item), 2).map(i => i.scenario);
+      return { skillId:11, type:'single', promptText:`Which situation fits the expression "${item.idiom}"?`, visual:null,
+        displayChoices: shuffle([item.scenario, item.wrongScenario, ...others]).map(c => ({key:c, label:c})), correctKey:item.scenario,
+        hintText:`Think about when someone would really say "${item.idiom}."`, explanation:`"${item.idiom}" fits this situation: ${item.scenario}` };
+    }
+    const pool = IDIOMS_TIER7.concat(IDIOMS_TIER6);
+    const item = pickFresh(pool, 'id8');
+    const others = sample(pool.filter(i => i !== item), 3).map(i => i.idiom);
+    return { skillId:11, type:'single', promptText:`Which expression fits this situation? ${item.scenario}`, visual:null,
+      displayChoices: shuffle([item.idiom, ...others]).map(c => ({key:c, label:c})), correctKey:item.idiom,
+      hintText:`Picture someone saying it out loud in this exact situation.`, explanation:`"${item.idiom}" fits: ${item.scenario}` };
+  },
+  12(skill){
+    const item = pickFresh(skill.tier === 7 ? PARAGRAPH_SETS_TIER7 : PARAGRAPH_SETS_TIER8, 'par'+skill.tier);
+    return { skillId:12, type:'sequence', promptText:'Tap the sentences in order to build the paragraph.', visual:null,
+      displayChoices: shuffle(item.sentences).map(s => ({key:s, label:s})), targetKeys:item.sentences,
+      hintText:`The paragraph starts with: "${item.sentences[0]}"`, explanation:`In order: ${item.sentences.join(' ')}` };
+  },
+  13(skill){
+    const item = pickFresh(CAUSE_CHAINS_78, 'ce');
+    const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+    if(skill.tier === 7){
+      return { skillId:13, type:'single',
+        promptText:`${item.chain[0]} Because of that, ${lc(item.chain[1])} Because of that, ${lc(item.chain[2])} What happened at the end?`, visual:null,
+        displayChoices: shuffle([item.chain[3], ...item.wrongEnds]).map(c => ({key:c, label:c})), correctKey:item.chain[3],
+        hintText:`Follow the chain one link at a time. What does the LAST event lead to?`,
+        explanation:`The chain: ${item.chain.map(c => `"${c}"`).join(' → ')}` };
+    }
+    return { skillId:13, type:'single',
+      promptText:`Here is how things ended up: ${item.chain[1]} ${item.chain[2]} ${item.chain[3]} Which event started it all?`, visual:null,
+      displayChoices: shuffle([item.chain[0], ...item.wrongStarts]).map(c => ({key:c, label:c})), correctKey:item.chain[0],
+      hintText:`Work backwards. What had to happen first for the others to follow?`,
+      explanation:`The chain: ${item.chain.map(c => `"${c}"`).join(' → ')}` };
+  },
+  14(skill){
+    const item = pickFresh(skill.tier === 7 ? MAIN_IDEA_SETS_7 : MAIN_IDEA_SETS_8, 'mi'+skill.tier);
+    return { skillId:14, type:'single', promptText:`${item.text} What is this mostly about?`, visual:null,
+      displayChoices: shuffle([item.correct, ...item.wrongs]).map(c => ({key:c, label:c})), correctKey:item.correct,
+      hintText:`Some choices are true details. The main idea covers the WHOLE paragraph.`,
+      explanation:`The whole paragraph is mainly about: "${item.correct}."` };
+  }
+};
+
+// Challenge Mix (skill 15): endless — never mastered, so there is always something to play.
+// Draws a random item from any of the other skills at the top two tiers.
+function genMix(skill){
+  const ids = SKILLS_META.filter(m => m.id !== 15).map(m => m.id);
+  const srcId = pickFresh(ids, 'mix');
+  const srcTier = Math.random() < 0.6 ? MAX_TIER : MAX_TIER - 1;
+  const item = genFor(srcId, {id:srcId, tier:srcTier});
+  item.sourceSkillId = srcId;
+  item.sourceName = getSkill(srcId).name;
+  item.sourceTier = srcTier;
+  return item;
+}
+
+function genFor(id, skill){
+  if(skill.tier >= 7 && HIGH_GEN[id]) return HIGH_GEN[id](skill);
+  return GENERATORS[id](skill);
+}
+
+const GENERATORS = {
+  1:genFollow, 2:genMatch, 3:genCategory, 4:genTwoStep, 5:genSentence,
+  6:genOrder, 7:genSocial, 8:genPassage, 9:genBuildSentence, 10:genMissions,
+  11:genFigurative, 12:genParagraph, 13:genCauseEffect, 14:genMainIdea,
+  15:genMix
+};
+
+function newItem(skillId){
+  const skill = getSkill(skillId);
+  state.currentItem = genFor(skillId, skill);
+  state.wrongAttemptsThisItem = 0;
+  state.hintUsedThisItem = false;
+  state.progress = [];
+  state.itemLocked = false;
+  state.itemStartTime = Date.now();
+}
+
+/* =========================================================
+   GAME LOGIC
+   ========================================================= */
+function recordAttempt(skillId, wasCorrect, gains){
+  const skill = getSkill(skillId);
+  skill.attempts++;
+  let deltaMs = 0;
+  if(state.itemStartTime){ deltaMs = Date.now() - state.itemStartTime; skill.timeSpentMs += deltaMs; }
+  logEvent({
+    skillId,
+    skillName: skillId === 15 && state.currentItem ? `Challenge Mix: ${state.currentItem.sourceName}` : skill.name,
+    tier: skillId === 15 && state.currentItem ? state.currentItem.sourceTier : skill.tier,
+    correct: wasCorrect, hintUsed: state.hintUsedThisItem,
+    wrongAttemptsOnItem: state.wrongAttemptsThisItem, timeMs: deltaMs,
+    xpGain: gains.xpGain, coinGain: gains.coinGain,
+    streak: state.streak, level: level()
+  });
+  if(wasCorrect){
+    skill.correct++;
+    skill.correctInRow++;
+    skill.wrongInRow = 0;
+    if(skillId === 15){
+      // Challenge Mix is endless: no tiers, no mastery.
+      if(skill.correctInRow > 0 && skill.correctInRow % 5 === 0) toast(`${skill.correctInRow} in a row — amazing!`);
+    } else if(skill.correctInRow >= 4 && skill.tier < MAX_TIER){
+      skill.tier++;
+      skill.correctInRow = 0;
+      toast(`Nice work — leveling up this skill!`);
+    } else if(skill.correctInRow >= 5 && skill.tier === MAX_TIER){
+      skill.mastered = true;
+      unlockNext(skillId);
+      toast(`${skill.name} mastered! New skill unlocked.`);
+    }
+  } else {
+    skill.wrongInRow++;
+    skill.correctInRow = 0;
+    if(skillId !== 15 && skill.wrongInRow >= 3 && skill.tier > 1){
+      skill.tier--;
+      skill.wrongInRow = 0;
+    }
+  }
+}
+
+function unlockNext(masteredId){
+  const idx = SKILLS_META.findIndex(s => s.id === masteredId);
+  if(idx >= 0 && idx+1 < state.skills.length){
+    state.skills[idx+1].unlocked = true;
+  }
+}
+
+function onCorrect(){
+  const usedHint = state.hintUsedThisItem;
+  const xpGain = usedHint ? 5 : 10;
+  state.xp += xpGain;
+  state.streak++;
+  state.bestStreak = Math.max(state.bestStreak, state.streak);
+  let coinGain = 1;
+  if(state.streak > 0 && state.streak % 5 === 0){ coinGain += 2; }
+  state.coins += coinGain;
+  state.correctSinceBreakCheck++;
+  recordAttempt(state.currentSkillId, true, {xpGain, coinGain});
+  state.itemLocked = true;
+}
+
+function onWrong(){
+  state.streak = 0;
+  state.wrongAttemptsThisItem++;
+  if(state.wrongAttemptsThisItem < 2){
+    recordAttempt(state.currentSkillId, false, {xpGain:0, coinGain:0});
+  }
+}
+
+function useHint(){
+  if(!state.currentItem || state.itemLocked) return;
+  state.hintUsedThisItem = true;
+  const skill = getSkill(state.currentSkillId);
+  skill.hintsUsed++;
+  speak(state.currentItem.hintText);
+  render();
+}
+
+let toastTimer = null;
+function toast(msg){
+  state.toast = msg;
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { state.toast = null; render(); }, 2600);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const app = document.getElementById('app');
+
+/* =========================================================
+   GAME STATE PERSISTENCE — resume where he left off, using
+   localStorage. This is separate from the CSV history logs above:
+   it just remembers his current level/XP/coins/skill tiers so the
+   game doesn't restart from zero every time the page loads. Works
+   in every browser, with no folder connection required.
+   ========================================================= */
+const SAVE_KEY = 'wordQuestSave';
+
+const MAX_TIER = 8;
+let ceilingRaisedOnLoad = false;
+
+function loadGameState(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return;
+    const saved = JSON.parse(raw);
+    if(typeof saved.xp === 'number') state.xp = saved.xp;
+    if(typeof saved.coins === 'number') state.coins = saved.coins;
+    if(typeof saved.bestStreak === 'number') state.bestStreak = saved.bestStreak;
+    if(typeof saved.plainLanguage === 'boolean') state.plainLanguage = saved.plainLanguage;
+    if(Array.isArray(saved.skills)){
+      saved.skills.forEach(savedSkill => {
+        const skill = getSkill(savedSkill.id);
+        if(!skill) return;
+        skill.tier = savedSkill.tier ?? skill.tier;
+        skill.correctInRow = savedSkill.correctInRow ?? 0;
+        skill.wrongInRow = savedSkill.wrongInRow ?? 0;
+        skill.unlocked = savedSkill.unlocked ?? skill.unlocked;
+        skill.mastered = savedSkill.mastered ?? skill.mastered;
+        skill.attempts = savedSkill.attempts ?? 0;
+        skill.correct = savedSkill.correct ?? 0;
+        skill.hintsUsed = savedSkill.hintsUsed ?? 0;
+        skill.timeSpentMs = savedSkill.timeSpentMs ?? 0;
+
+        // Migration: the difficulty ceiling used to be tier 4. A skill saved as
+        // "mastered" at the old ceiling hasn't actually cleared the new one, so
+        // put it back into active play at its current tier rather than leaving
+        // it stuck showing "Mastered" with nowhere further to go.
+        if(skill.mastered && skill.tier < MAX_TIER){
+          skill.mastered = false;
+          skill.correctInRow = 0;
+          ceilingRaisedOnLoad = true;
+        }
+      });
+    }
+    const mix = getSkill(15);
+    if(mix){ mix.unlocked = true; mix.mastered = false; }
+  } catch(e){ console.warn('Word Quest: could not load saved progress', e); }
+}
+
+function saveGameState(){
+  try{
+    const data = {
+      xp: state.xp, coins: state.coins, bestStreak: state.bestStreak,
+      plainLanguage: state.plainLanguage,
+      skills: state.skills.map(s => ({
+        id: s.id, tier: s.tier, correctInRow: s.correctInRow, wrongInRow: s.wrongInRow,
+        unlocked: s.unlocked, mastered: s.mastered, attempts: s.attempts, correct: s.correct,
+        hintsUsed: s.hintsUsed, timeSpentMs: s.timeSpentMs
+      })),
+      savedAt: new Date().toISOString()
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    // read it straight back to prove the write actually landed, not just that setItem didn't throw
+    const readBack = localStorage.getItem(SAVE_KEY);
+    state.saveOk = !!readBack && JSON.parse(readBack).xp === state.xp;
+    state.lastSavedAt = data.savedAt;
+  } catch(e){
+    state.saveOk = false;
+    console.warn('Word Quest: could not save progress', e);
+  }
+}
+
+function resetGameState(){
+  try{ localStorage.removeItem(SAVE_KEY); } catch(e){}
+  state.xp = 0; state.coins = 0; state.bestStreak = 0; state.streak = 0;
+  state.skills = SKILLS_META.map(freshSkillState);
+  state.currentSkillId = null; state.currentItem = null;
+  state.sessionStartTime = Date.now();
+  state.screen = 'start';
+  toast('Progress reset.');
+  render();
+}
+
+function render(){
+  let html = '';
+  if(state.screen !== 'start'){
+    html += renderStatusBar();
+  }
+  html += '<main>';
+  switch(state.screen){
+    case 'start': html += renderStart(); break;
+    case 'map': html += renderMap(); break;
+    case 'session': html += renderSession(); break;
+    case 'summary': html += renderSummary(); break;
+    case 'settings': html += renderSettings(); break;
+    case 'dashboard': html += renderDashboard(); break;
+  }
+  html += '</main>';
+  if(state.toast){ html += `<div class="toast">${esc(state.toast)}</div>`; }
+  if(state.showBreakModal){ html += renderBreakModal(); }
+  app.innerHTML = html;
+  attachHandlers();
+  saveGameState();
+}
+
+function renderStatusBar(){
+  // A saving problem used to only surface on the Summary/Settings screens — easy
+  // to go days without ever seeing it. This banner is part of the status bar, so
+  // it's visible on every screen, including mid-game, not just at session's end.
+  let saveWarning = '';
+  if(supportsFolderLogging && !state.logFolderReady && state.pendingHandle){
+    saveWarning = `<button class="save-warning-banner" data-action="reconnect-log">⚠️ Not saving right now — tap to fix</button>`;
+  } else if(supportsFolderLogging && !state.logFolderReady && state.folderSyncLost){
+    saveWarning = `<button class="save-warning-banner" data-action="connect-log">⚠️ Folder sync lost — tap to reconnect</button>`;
+  }
+  return `
+  <header class="status-bar">
+    <div class="stat"><span class="level-pill">Lv ${level()}</span></div>
+    <div class="stat">⭐ <b>${state.xp}</b> XP</div>
+    <div class="stat">🪙 <b>${state.coins}</b></div>
+    <div class="stat">🔥 <b>${state.streak}</b></div>
+    <button class="icon-btn" data-action="settings" aria-label="Settings">⚙️</button>
+  </header>
+  ${saveWarning}`;
+}
+
+function renderStart(){
+  return `
+    <div style="padding-top:14%; display:flex; flex-direction:column; gap:22px; align-items:center; text-align:center;">
+      <div style="font-size:3.4rem;">🎮</div>
+      <h1 class="headline">Word Quest</h1>
+      <p class="subline">A reading and listening game. No tests. No grades. Just levels to unlock.</p>
+      <div style="width:100%; display:flex; flex-direction:column; gap:12px;">
+        <button class="big-btn" data-action="start-map">Ready to play?</button>
+      </div>
+    </div>`;
+}
+
+function skillCardHtml(s){
+  let cls = 'skill-card';
+  let tag = '';
+  if(s.mastered){ cls += ' mastered'; tag = '✓ Mastered'; }
+  else if(!s.unlocked){ cls += ' locked'; tag = 'Locked'; }
+  else { cls += ' current'; tag = s.id === 15 ? 'Endless ♾️' : `Tier ${s.tier} of ${MAX_TIER}`; }
+  if(!s.real){ tag = s.unlocked ? 'Coming soon' : 'Locked'; }
+  // Mastered skills are retired to a trophy shelf, not kept replayable — logs
+  // showed he kept re-picking already-mastered skills for easy reps instead of
+  // working on the ones he hasn't mastered yet, so the newer skills stopped
+  // getting any practice at all. Showing the badge still gives credit for the
+  // win without inviting him back in to farm it.
+  const clickable = s.unlocked && s.real && !s.mastered;
+  return `
+    <button class="${cls}" ${clickable ? `data-action="play-skill" data-id="${s.id}"` : 'disabled'} aria-label="${esc(s.name)}">
+      <div class="emoji">${s.icon}</div>
+      <div class="name">${esc(s.name)}</div>
+      <div class="tag">${esc(tag)}</div>
+    </button>`;
+}
+
+function renderMap(){
+  // Skills he's already mastered move out of the main grid into a collapsed
+  // "Mastered" shelf below — keeps the active list focused on what he's still
+  // learning, without deleting the skill or losing its history (he can still
+  // tap into the shelf to replay one for fun).
+  const active = state.skills.filter(s => !s.mastered);
+  const mastered = state.skills.filter(s => s.mastered);
+
+  const activeCards = active.map(skillCardHtml).join('');
+  const masteredSection = mastered.length ? `
+    <details class="mastered-section">
+      <summary>✓ Mastered (${mastered.length}) — nice work on these!</summary>
+      <div class="skill-grid">${mastered.map(skillCardHtml).join('')}</div>
+    </details>` : '';
+
+  return `
+    <h2 class="headline">Pick a game</h2>
+    <p class="subline">Locked ones open once the one before is mastered.</p>
+    <div class="skill-grid">${activeCards}</div>
+    ${masteredSection}
+    <button class="big-btn ghost" data-action="go-start">Back</button>`;
+}
+
+function renderChoiceButton(c, item){
+  let stateCls = '';
+  let disabled = '';
+  let badge = '';
+  if(item.type === 'sequence'){
+    const doneIdx = state.progress.indexOf(c.key);
+    if(doneIdx > -1){
+      stateCls = 'done';
+      disabled = 'disabled';
+      badge = `<span class="step-badge">${doneIdx+1}</span>`;
+    }
+  }
+  const emoji = c.emoji ? `<span class="em">${c.emoji}</span>` : '';
+  return `<button class="choice-btn ${stateCls}" data-action="choose" data-key="${esc(c.key)}" ${disabled}>${emoji}<span>${esc(c.label)}</span>${badge}</button>`;
+}
+
+function renderSession(){
+  const skill = getSkill(state.currentSkillId);
+  const item = state.currentItem;
+  if(!item) return '';
+
+  const choicesHtml = item.displayChoices.map(c => renderChoiceButton(c, item)).join('');
+  const visualHtml = item.visual ? item.visual : '';
+
+  let feedback = '';
+  if(state.itemLocked){
+    feedback = `<div class="feedback-banner good">✅ Correct! Great job.</div>`;
+  } else if(state.wrongAttemptsThisItem >= 2){
+    feedback = `<div class="walkthrough">
+      <strong>No rush — let's break it down together.</strong><br>${esc(item.explanation)}
+    </div>`;
+  } else if(state.wrongAttemptsThisItem === 1){
+    feedback = `<div class="feedback-banner retry">Not quite — here's what happened: that wasn't it. Want a hint, or try again?</div>`;
+  }
+
+  let actionButtons = '';
+  if(state.itemLocked){
+    actionButtons = `<button class="big-btn" data-action="continue">Continue</button>`;
+  } else if(state.wrongAttemptsThisItem >= 2){
+    actionButtons = `<button class="big-btn" data-action="retry-item">Try again</button>`;
+  } else {
+    actionButtons = `<button class="big-btn ghost" data-action="hint">Get a hint</button>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="stat">${skill.icon} ${esc(skill.name)}</span>
+        <button class="link-btn" data-action="end-session">End session</button>
+      </div>
+      <div class="prompt-row">
+        <div class="prompt-text">${esc(item.promptText)}</div>
+        <button class="replay-btn" data-action="replay" aria-label="Replay audio">🔊</button>
+      </div>
+      ${visualHtml}
+      <div class="choices">${choicesHtml}</div>
+      ${feedback ? `<div style="margin-top:14px;">${feedback}</div>` : ''}
+      <div style="margin-top:16px;">${actionButtons}</div>
+    </div>`;
+}
+
+function renderBreakModal(){
+  return `
+    <div class="overlay">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2.4rem; margin-bottom:6px;">🌤️</div>
+        <h3 style="margin-bottom:10px;">Five in a row!</h3>
+        <p class="subline" style="margin-bottom:18px;">No rush. Keep going, or take a break?</p>
+        <div class="btn-row">
+          <button class="big-btn secondary" data-action="take-break">Take a break</button>
+          <button class="big-btn" data-action="keep-going">Keep going</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSummary(){
+  const totalMinutes = Math.max(1, Math.round((Date.now() - state.sessionStartTime) / 60000));
+  const rows = state.skills.filter(s => s.attempts > 0).map(s => {
+    const acc = s.attempts ? Math.round((s.correct/s.attempts)*100) : 0;
+    return `<div class="skill-report-row"><span>${s.icon} ${esc(s.name)}</span><span>${acc}% · ${s.attempts} tries</span></div>`;
+  }).join('') || `<p class="subline">No games played yet this session.</p>`;
+
+  let logNote;
+  if(state.logFolderReady){
+    logNote = `<p class="footnote">✅ Auto-saved to folder "${esc(state.logFolderName)}"</p>`;
+  } else if(!supportsFolderLogging){
+    logNote = `<p class="footnote">Automatic folder-saving needs Chrome or Edge on this device — answers are still backed up in this browser (see Settings).</p>`;
+  } else if(state.pendingHandle){
+    logNote = `<p class="footnote">Not currently saving to "${esc(state.logFolderName)}" — <button class="link-btn" data-action="reconnect-log">reconnect</button>.</p>`;
+  } else if(state.folderSyncLost){
+    logNote = `<p class="footnote">Lost its connection to "${esc(state.logFolderName)}" — <button class="link-btn" data-action="connect-log">reconnect</button>. Nothing's lost; see the backup in Settings.</p>`;
+  } else {
+    logNote = `<p class="footnote">Not saving automatically yet — <button class="link-btn" data-action="connect-log">connect a folder</button>.</p>`;
+  }
+
+  return `
+    <h2 class="headline">Session complete</h2>
+    <div class="summary-stat-grid">
+      <div class="summary-stat"><div class="num">${state.xp}</div><div class="lbl">Total XP</div></div>
+      <div class="summary-stat"><div class="num">Lv ${level()}</div><div class="lbl">Level</div></div>
+      <div class="summary-stat"><div class="num">${state.coins}</div><div class="lbl">Coins</div></div>
+      <div class="summary-stat"><div class="num">${state.bestStreak}</div><div class="lbl">Best streak</div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px;">How each game went</h3>
+      ${rows}
+    </div>
+    <p class="footnote">Played for about ${totalMinutes} minute${totalMinutes===1?'':'s'} this session.</p>
+    ${logNote}
+    <button class="big-btn" data-action="start-map">Play again</button>`;
+}
+
+/* =========================================================
+   PARENT DASHBOARD + SHAREABLE REPORT
+   Built only from what's saved in this browser (game state + the always-on
+   local backup log) — it never needs the folder connection, so a parent can
+   always see how he's doing, and copy a plain-text report to paste anywhere.
+   ========================================================= */
+function dayKey(ts){
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function dayLabel(key){
+  const [y,m,d] = key.split('-').map(Number);
+  return new Date(y, m-1, d).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+}
+// One entry per calendar day (oldest first) for the last nDays, filled from the local backup log.
+function computeRecentDays(nDays, nowMs){
+  const now = new Date(nowMs || Date.now());
+  const days = [];
+  for(let i = nDays-1; i >= 0; i--){
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    days.push({key: dayKey(d), answers:0, correct:0, seconds:0});
+  }
+  const byKey = {};
+  days.forEach(d => { byKey[d.key] = d; });
+  loadLocalLog().progress.forEach(r => {
+    const d = byKey[dayKey(r.timestamp)];
+    if(!d) return;
+    d.answers++;
+    if(r.correct === true || String(r.correct) === 'true') d.correct++;
+    d.seconds += Number(r.time_seconds) || 0;
+  });
+  return days;
+}
+function skillSummaries(){
+  return state.skills.filter(s => s.real && (s.attempts > 0 || s.unlocked)).map(s => ({
+    name: s.name, icon: s.icon, tier: s.tier, mastered: s.mastered, attempts: s.attempts,
+    acc: s.attempts ? Math.round(100 * s.correct / s.attempts) : null,
+    minutes: Math.round(s.timeSpentMs / 60000)
+  }));
+}
+function buildReportText(){
+  const lines = [];
+  const log = loadLocalLog();
+  const totalMin = Math.round(state.skills.reduce((a,s) => a + s.timeSpentMs, 0) / 60000);
+  lines.push(`Word Quest Progress Report — ${new Date().toLocaleDateString()}`);
+  lines.push(`Level ${level()} · ${state.xp} XP · Best streak ${state.bestStreak}`);
+  lines.push(`Total time played: ${totalMin} min`);
+  lines.push('');
+  lines.push('By skill:');
+  skillSummaries().forEach(s => {
+    if(s.mastered) lines.push(`- ${s.name}: mastered (retired) · ${s.acc ?? 0}% accuracy · ${s.minutes} min`);
+    else lines.push(`- ${s.name}: Tier ${s.tier}/${MAX_TIER} · ${s.acc === null ? 'no answers yet' : s.acc + '% accuracy'} · ${s.minutes} min`);
+  });
+  lines.push('');
+  lines.push('Last 14 days:');
+  const days = computeRecentDays(14);
+  if(!log.progress.length){
+    lines.push('- Daily history starts filling in from the first session on this version.');
+  } else {
+    days.slice().reverse().forEach(d => {
+      if(!d.answers) lines.push(`- ${dayLabel(d.key)}: no play`);
+      else lines.push(`- ${dayLabel(d.key)}: ${d.answers} answers · ${Math.round(100*d.correct/d.answers)}% accuracy · ${Math.max(1, Math.round(d.seconds/60))} min`);
+    });
+  }
+  lines.push('');
+  lines.push(`Backup on this device: ${log.progress.length} answer rows, ${log.session.length} session rows.`);
+  return lines.join('\n');
+}
+function showReportModal(){
+  const text = buildReportText();
+  const overlay = document.createElement('div');
+  overlay.className = 'report-overlay';
+  overlay.innerHTML = `
+    <div class="report-modal">
+      <h2 class="headline" style="margin-top:0;font-size:1.2rem;">Progress report</h2>
+      <textarea id="reportText" readonly>${esc(text)}</textarea>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="big-btn" id="btnCopyReport">Copy to clipboard</button>
+        <button class="big-btn ghost" id="btnCloseReport">Close</button>
+      </div>
+      <p class="footnote" id="copyStatus"></p>
+    </div>`;
+  document.body.appendChild(overlay);
+  const ta = document.getElementById('reportText');
+  ta.focus(); ta.select();
+  document.getElementById('btnCloseReport').onclick = () => overlay.remove();
+  document.getElementById('btnCopyReport').onclick = async () => {
+    const st = document.getElementById('copyStatus');
+    try{
+      await navigator.clipboard.writeText(text);
+      st.textContent = '✅ Copied — paste it into a text or email.';
+    } catch(e){
+      ta.focus(); ta.select();
+      try{ document.execCommand('copy'); st.textContent = '✅ Copied — paste it into a text or email.'; }
+      catch(e2){ st.textContent = 'Could not copy automatically — the text is selected; use Ctrl+C (or long-press → Copy).'; }
+    }
+  };
+}
+function renderDashboard(){
+  const skills = skillSummaries();
+  const days = computeRecentDays(14);
+  const log = loadLocalLog();
+  const totalMin = Math.round(state.skills.reduce((a,s) => a + s.timeSpentMs, 0) / 60000);
+  const playedDays = days.filter(d => d.answers > 0).length;
+  const maxSec = Math.max(60, ...days.map(d => d.seconds));
+  const skillRows = skills.map(s => {
+    const right = s.mastered
+      ? `🏆 mastered · ${s.acc ?? 0}% · ${s.minutes}m`
+      : `Tier ${s.tier}/${MAX_TIER} · ${s.acc === null ? '—' : s.acc + '%'} · ${s.minutes}m`;
+    return `<div class="skill-report-row"><span>${s.icon} ${esc(s.name)}</span><span>${right}</span></div>`;
+  }).join('') || '<p class="subline">No skills yet.</p>';
+  const dayRows = log.progress.length
+    ? days.slice().reverse().map(d => {
+        if(!d.answers) return `<div class="dash-day none"><span class="d">${esc(dayLabel(d.key))}</span><div class="bar-track"></div><span class="v">no play</span></div>`;
+        const acc = Math.round(100 * d.correct / d.answers);
+        const w = Math.max(4, Math.round(100 * d.seconds / maxSec));
+        return `<div class="dash-day"><span class="d">${esc(dayLabel(d.key))}</span><div class="bar-track"><div class="bar-fill" style="width:${w}%"></div></div><span class="v">${Math.max(1, Math.round(d.seconds/60))}m · ${acc}% · ${d.answers}</span></div>`;
+      }).join('')
+    : '<p class="subline">Daily history starts filling in from the first session on this version.</p>';
+  return `
+    <h2 class="headline">Parent dashboard</h2>
+    <div class="summary-stat-grid">
+      <div class="summary-stat"><div class="num">Lv ${level()}</div><div class="lbl">Level</div></div>
+      <div class="summary-stat"><div class="num">${totalMin}m</div><div class="lbl">Total time</div></div>
+      <div class="summary-stat"><div class="num">${playedDays}/14</div><div class="lbl">Days played</div></div>
+      <div class="summary-stat"><div class="num">${state.bestStreak}</div><div class="lbl">Best streak</div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px;">By skill</h3>
+      ${skillRows}
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <h3 style="margin-bottom:4px;">Last 14 days</h3>
+      <p class="footnote" style="text-align:left;margin-bottom:6px;">minutes · accuracy · answers</p>
+      ${dayRows}
+    </div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="big-btn" data-action="show-report">Copy report</button>
+      <button class="big-btn ghost" data-action="settings">Back</button>
+    </div>
+    <p class="footnote">Everything here comes from this browser's own saved data, so it works even if folder saving isn't connected.</p>`;
+}
+
+function renderSettings(){
+  let logRow;
+  if(!supportsFolderLogging){
+    logRow = `Automatic saving needs Chrome or Edge on this device.`;
+  } else if(state.logFolderReady){
+    logRow = `Auto-saving every answer to <b>${esc(state.logFolderName)}</b>. <button class="link-btn" data-action="connect-log">Change folder</button>`;
+  } else if(state.pendingHandle){
+    logRow = `Was saving to <b>${esc(state.logFolderName)}</b>, but this browser needs a click to reconnect. <button class="link-btn" data-action="reconnect-log">Reconnect</button>`;
+  } else if(state.folderSyncLost){
+    logRow = `This browser lost its connection to <b>${esc(state.logFolderName)}</b> entirely — not just a lapsed permission, its memory of the folder is gone (likely cleared browser data, or he played on a different device/browser). <button class="link-btn" data-action="connect-log">Reconnect a folder</button>. Nothing is lost — see the backup below.`;
+  } else {
+    logRow = `Not connected yet. <button class="link-btn" data-action="connect-log">Connect a folder</button> to save progress automatically every time he plays.`;
+  }
+  let diagRow = '';
+  if(state.logLastAttemptAt){
+    const when = new Date(state.logLastAttemptAt).toLocaleString();
+    const statusText = state.logLastStatus === 'ok' ? '✅ wrote successfully'
+      : state.logLastStatus === 'no_folder' ? '⚠️ no folder connected at that moment'
+      : '⚠️ failed to write — see browser console';
+    diagRow = `<div class="desc" style="margin-top:4px;">Last save attempt: ${esc(when)} — ${statusText}</div>`;
+  }
+  return `
+    <h2 class="headline">Settings</h2>
+    <div class="settings-panel">
+      <div class="setting-row">
+        <div>
+          <div class="label">Plain language mode</div>
+          <div class="desc">No idioms or sarcasm — literal words only.</div>
+        </div>
+        <button class="switch ${state.plainLanguage ? 'on' : ''}" data-action="toggle-plain" aria-label="Toggle plain language mode"></button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Read prompts aloud</div>
+          <div class="desc">Every prompt is read aloud automatically. Tap 🔊 to hear it again anytime.</div>
+        </div>
+        <span class="stat">Always on</span>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Parent dashboard</div>
+          <div class="desc">Skill levels, recent days, and a report you can copy and paste. <button class="link-btn" data-action="dashboard">Open dashboard</button></div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Progress logging</div>
+          <div class="desc">${logRow}</div>
+          ${diagRow}
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Backup on this device</div>
+          <div class="desc">Every answer and session is also saved right in this browser, separate from folder sync above — so nothing is lost even if that connection breaks or was never set up. ${
+            state.localLogCounts
+              ? `${state.localLogCounts.progress} answer row${state.localLogCounts.progress===1?'':'s'}, ${state.localLogCounts.session} session row${state.localLogCounts.session===1?'':'s'} captured here` + (state.localLogLastAt ? ` (most recent: ${new Date(state.localLogLastAt).toLocaleString()})` : '') + '.'
+              : 'Nothing captured yet.'
+          }</div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="link-btn" data-action="download-progress-log">Download answer log (CSV)</button>
+            <button class="link-btn" data-action="download-session-log">Download session log (CSV)</button>
+          </div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Game progress on this device</div>
+          <div class="desc">Level, XP, coins, and skill tiers are saved automatically in this browser, so he picks up where he left off next time. <button class="link-btn" data-action="reset-progress">Reset all progress</button></div>
+          <div class="desc" style="margin-top:6px;">${
+            state.saveOk === false
+              ? '⚠️ Saving is currently failing in this browser (see console for details) — progress will NOT carry over.'
+              : state.lastSavedAt
+                ? `✅ Last saved: ${new Date(state.lastSavedAt).toLocaleTimeString()}`
+                : 'Not saved yet.'
+          }</div>
+        </div>
+      </div>
+    </div>
+    <button class="big-btn ghost" data-action="go-back">Back</button>
+    <p class="footnote">Word Quest adapts difficulty per skill area based on real answers, not age or grade — and tracks accuracy, retries, and time so progress can be reviewed by a parent or specialist.</p>`;
+}
+
+/* =========================================================
+   HANDLERS
+   ========================================================= */
+function attachHandlers(){
+  app.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', onAction);
+  });
+}
+
+function onAction(e){
+  const action = e.currentTarget.dataset.action;
+  if(action !== 'reconnect-log' && action !== 'connect-log') trySilentReconnect();
+  switch(action){
+    case 'start-map': state.screen = 'map'; render(); break;
+    case 'go-start': state.screen = 'start'; render(); break;
+    case 'go-back': state.screen = 'map'; render(); break;
+    case 'settings': state.screen = 'settings'; render(); break;
+    case 'dashboard': state.screen = 'dashboard'; render(); break;
+    case 'show-report': showReportModal(); break;
+    case 'play-skill': startSkill(parseInt(e.currentTarget.dataset.id, 10)); break;
+    case 'replay': speak(state.currentItem.promptText); break;
+    case 'hint': useHint(); break;
+    case 'choose': handleChoice(e.currentTarget.dataset.key); break;
+    case 'retry-item': {
+      state.wrongAttemptsThisItem = 0;
+      state.progress = [];
+      render();
+      speak(state.currentItem.promptText);
+      break;
+    }
+    case 'continue': advanceAfterCorrect(); break;
+    case 'end-session': goToSummary(); break;
+    case 'take-break': state.showBreakModal = false; goToSummary(); break;
+    case 'keep-going': state.showBreakModal = false; state.correctSinceBreakCheck = 0; render(); break;
+    case 'toggle-plain': state.plainLanguage = !state.plainLanguage; render(); break;
+    case 'reset-progress': {
+      if(window.confirm('Reset all progress on this device? This clears his level, XP, coins, and skill tiers. This cannot be undone.')){
+        resetGameState();
+      }
+      break;
+    }
+    case 'connect-log': chooseLogFolder(); break;
+    case 'reconnect-log': reconnectLogFolder(); break;
+    case 'download-progress-log': downloadLocalLog('progress'); break;
+    case 'download-session-log': downloadLocalLog('session'); break;
+  }
+}
+
+function startSkill(skillId){
+  const skill = getSkill(skillId);
+  if(!skill || skill.mastered) return; // mastered skills are retired, not replayable
+  state.currentSkillId = skillId;
+  state.screen = 'session';
+  newItem(skillId);
+  render();
+  speak(state.currentItem.promptText);
+}
+
+function handleChoice(key){
+  if(state.itemLocked) return;
+  const item = state.currentItem;
+
+  if(item.type === 'single'){
+    if(key === item.correctKey){
+      onCorrect();
+    } else {
+      onWrong();
+    }
+  } else if(item.type === 'sequence'){
+    const nextExpected = item.targetKeys[state.progress.length];
+    if(key === nextExpected){
+      state.progress.push(key);
+      if(state.progress.length === item.targetKeys.length){
+        onCorrect();
+      }
+    } else {
+      state.progress = [];
+      onWrong();
+    }
+  }
+  render();
+}
+
+function advanceAfterCorrect(){
+  if(state.correctSinceBreakCheck >= 5){
+    state.correctSinceBreakCheck = 0;
+    state.showBreakModal = true;
+    render();
+    return;
+  }
+  newItem(state.currentSkillId);
+  render();
+  speak(state.currentItem.promptText);
+}
+
+function buildSummary(){
+  const durationMinutes = Math.max(1, Math.round((Date.now() - state.sessionStartTime) / 60000));
+  return {
+    durationMinutes,
+    xp: state.xp, level: level(), coins: state.coins, bestStreak: state.bestStreak,
+    skills: state.skills.filter(s => s.attempts > 0).map(s => ({
+      name: s.name, tier: s.tier, mastered: s.mastered,
+      attempts: s.attempts, correct: s.correct,
+      accuracy: s.attempts ? Math.round((s.correct/s.attempts)*100) : null,
+      hintsUsed: s.hintsUsed, timeSpentSeconds: Math.round(s.timeSpentMs/1000)
+    }))
+  };
+}
+
+// Session-log rows used to be written ONLY when the player tapped "End
+// Session" / "Take a Break" and landed on the summary screen. In real use,
+// a session usually just ends by closing the tab or the laptop lid, so that
+// screen is never reached and the session log silently stops updating —
+// even though the per-answer progress log keeps writing fine. To fix that,
+// we flush a session-log row whenever the tab is hidden or closed too, not
+// only on the explicit end-of-session path.
+let lastLoggedTotalAttempts = -1;
+function flushSessionLog(){
+  try{
+    const totalAttempts = state.skills.reduce((sum, s) => sum + s.attempts, 0);
+    if(totalAttempts === lastLoggedTotalAttempts) return; // nothing new to log
+    lastLoggedTotalAttempts = totalAttempts;
+    logSession(buildSummary());
+  } catch(e){ console.warn('Word Quest: could not flush session log', e); }
+}
+
+function goToSummary(){
+  flushSessionLog();
+  state.screen = 'summary';
+  render();
+}
+
+loadGameState();
+render();
+initLogging();
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function'){
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'hidden') flushSessionLog();
+  });
+}
+if(typeof window !== 'undefined' && typeof window.addEventListener === 'function'){
+  window.addEventListener('pagehide', flushSessionLog);
+}
+// Belt-and-suspenders: don't rely only on the browser telling us the tab was
+// hidden or closed — some devices/OSes never fire that event reliably (a
+// tablet just left open on the game, a laptop that sleeps without the tab
+// losing focus). A periodic timer flushes a session-log row every few
+// minutes on its own, regardless of whether any visibility event ever fires.
+// flushSessionLog() already skips the write when nothing changed, so an idle
+// period just produces no-ops rather than repeated rows.
+if(typeof setInterval === 'function'){
+  setInterval(flushSessionLog, 5 * 60 * 1000);
+}
+if(ceilingRaisedOnLoad){
+  toast('New harder levels added! Mastered skills are back in play at a tougher tier.');
+}
+</script>
+</body>
+</html>
