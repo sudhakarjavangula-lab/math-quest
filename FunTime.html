@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FunTime</title>
+<meta name="theme-color" content="#2b6cb0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7ec; --card:#ffffff; --ink:#26303f; --soft:#6b7385; --line:#eadfcf;
+  --sky:#2b6cb0; --sky-soft:#e3efff; --sun:#f6b93b; --sun-soft:#fff1d1;
+  --good:#2f9e5b; --good-soft:#e2f6ea; --bad:#d9534f; --bad-soft:#fde8e7;
+  --lock:#d8d2c8; --face:#fffdf8; --hand-h:#26303f; --hand-m:#d9534f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161b24; --card:#202734; --ink:#eef2f8; --soft:#a8b1c2; --line:#323b4b;
+    --sky:#6aa7ec; --sky-soft:#1f3350; --sun:#f6c45e; --sun-soft:#3a2f17;
+    --good:#5ccc8a; --good-soft:#173324; --bad:#f07c78; --bad-soft:#3d1f1e;
+    --lock:#3a4252; --face:#2a3242; --hand-h:#eef2f8; --hand-m:#f07c78;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161b24; --card:#202734; --ink:#eef2f8; --soft:#a8b1c2; --line:#323b4b;
+  --sky:#6aa7ec; --sky-soft:#1f3350; --sun:#f6c45e; --sun-soft:#3a2f17;
+  --good:#5ccc8a; --good-soft:#173324; --bad:#f07c78; --bad-soft:#3d1f1e;
+  --lock:#3a4252; --face:#2a3242; --hand-h:#eef2f8; --hand-m:#f07c78;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:800 22px/1.35 "Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.screen{display:none}.screen.on{display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* home */
+.hello{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.hello h1{margin:0;font-size:1.6rem;font-weight:900}
+.count{background:var(--sun-soft);border-radius:999px;padding:6px 14px;font-size:1rem}
+.today{background:var(--sky);color:#fff;border-radius:28px;padding:22px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.today .small{font-size:1rem;opacity:.9}
+.today .em{font-size:4.2rem;line-height:1.1;margin:8px 0}
+.today .name{font-size:1.5rem;font-weight:900}
+.today button{margin-top:16px;width:100%;border:0;border-radius:20px;padding:18px;font-size:1.5rem;font-weight:900;background:#fff;color:var(--sky)}
+.today.rest{background:var(--good)}
+.today.rest button{color:var(--good)}
+h2.sec{font-size:1.1rem;color:var(--soft);margin:24px 4px 10px}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stop{aspect-ratio:1;border-radius:50%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.9rem;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.stop small{font-size:.75rem;color:var(--soft)}
+.stop.done{background:var(--sun-soft)}
+.stop.now{background:var(--sky-soft);outline:4px solid var(--sky);animation:pulse 1.6s infinite}
+.stop.lock{background:var(--lock);font-size:1.2rem;opacity:.7}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.grown{position:relative;overflow:hidden;display:block;margin:28px auto 0;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--soft);font-size:1rem;padding:12px 22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grown::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--sky-soft);z-index:0}
+.grown.holding::before{width:100%;transition:width 1.5s linear}
+.grown span{position:relative;z-index:1;pointer-events:none}
+.pathHead{grid-column:1/-1;font-size:1.05rem;color:var(--soft);margin:10px 4px 0}
+.stop.mastered{background:var(--good-soft)}
+.nest{max-width:330px;margin:6px auto;text-align:left;font-size:.95rem}
+.nest div{border:3px solid;border-radius:16px;padding:6px 8px 8px;margin-top:4px}
+.nest .lv0{border-color:#8e6fc4;background:rgba(142,111,196,.10)}
+.nest .lv1{border-color:var(--sun);background:var(--sun-soft)}
+.nest .lv2{border-color:var(--good);background:var(--good-soft)}
+.nest .lv3{border-color:var(--sky);background:var(--sky-soft)}
+.nest b{display:block}
+.nest .hl{box-shadow:0 0 0 4px var(--ink)}
+.logLine{text-align:center;font:700 .85rem system-ui,sans-serif;color:var(--soft);margin:-2px 0 8px}
+.logLine.bad{color:var(--bad)}
+.today .alt{background:transparent;color:#fff;border:3px solid #fff;font-size:1.25rem;padding:14px}
+.today.rest .alt{color:#fff}
+.retryTag{display:inline-block;background:var(--sun-soft);border-radius:999px;padding:4px 12px;font-size:1rem;margin-bottom:6px}
+.fb.why{background:var(--sky-soft);border:3px solid var(--sky)}
+#g .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:800}
+#g .pill.m{background:var(--good-soft);color:var(--good)}
+#g .pill.a{background:var(--sun-soft);color:#8a6100}
+#g .pill.l{background:var(--bad-soft);color:var(--bad)}
+.verHead{text-align:center;font:900 1.05rem "Nunito",system-ui,sans-serif;color:var(--ink);background:var(--sun-soft);border-radius:999px;padding:6px 14px;margin:0 auto 8px;width:fit-content}
+.ver{text-align:center;color:var(--soft);font:600 .8rem system-ui,sans-serif;margin-top:18px;opacity:.8}
+.grownTip{text-align:center;color:var(--soft);font-size:.9rem;min-height:1.3em;margin-top:6px}
+
+/* lesson */
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.x{border:0;background:var(--card);border-radius:50%;width:48px;height:48px;font-size:1.4rem;box-shadow:0 3px 0 var(--line);flex:none}
+.dots{flex:1;display:flex;gap:6px}
+.dots i{flex:1;height:12px;border-radius:6px;background:var(--line)}
+.dots i.on{background:var(--sun)}
+.card{background:var(--card);border-radius:28px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 var(--line);min-height:300px}
+.big-em{font-size:5rem;line-height:1.1;margin:4px 0 10px}
+.say{font-size:1.45rem;font-weight:900;margin:8px 0}
+.speak{border:0;background:var(--sky-soft);border-radius:999px;padding:8px 16px;font-size:1rem;margin-top:6px}
+.vis{margin:6px auto 10px}
+.vis svg{width:190px;height:190px}
+.digital{display:inline-block;background:#1d2533;color:#7CFFB2;font:900 3.2rem/1 "Courier New",monospace;padding:14px 22px;border-radius:16px;letter-spacing:2px}
+.digital small{font-size:1.2rem;margin-left:8px;color:#b9ffd8}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.week span{background:var(--bg);border-radius:10px;padding:8px 0;font-size:.85rem}
+.week span.hl{background:var(--sun);color:#26303f}
+.hours{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:300px;margin:0 auto}
+.hours span{border-radius:8px;padding:4px 0;font-size:.8rem}
+.hours span.d{background:var(--sun-soft)}
+.hours span.n{background:var(--sky-soft)}
+.opts{display:grid;gap:12px;margin-top:16px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{border:4px solid var(--line);background:var(--card);border-radius:22px;padding:16px 10px;font-size:1.3rem;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 var(--line)}
+.opt .oi{font-size:2.4rem;line-height:1}
+.opt .oi svg{width:96px;height:96px}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);opacity:.6}
+.opt:disabled{cursor:default}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;margin:10px 0}
+.slots span{background:var(--good-soft);border:3px solid var(--good);border-radius:14px;padding:6px 12px;font-size:1.05rem}
+.slots .hint{color:var(--soft);font-size:1rem;border:0;background:none}
+.fb{margin-top:14px;border-radius:20px;padding:14px;font-size:1.25rem}
+.fb.good{background:var(--good-soft);border:3px solid var(--good)}
+.fb.try{background:var(--sun-soft);border:3px solid var(--sun)}
+.next{display:block;width:100%;margin-top:16px;border:0;border-radius:22px;padding:20px;font-size:1.5rem;font-weight:900;background:var(--good);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.hidden{display:none !important}
+.opts.locked .opt{opacity:.3;filter:grayscale(1);pointer-events:none}
+.listen{margin-top:14px;font-size:1.2rem;color:var(--sky);animation:listen 1.2s ease-in-out infinite}
+@keyframes listen{50%{transform:scale(1.08);opacity:.6}}
+.next.wait,.next:disabled{background:var(--lock);color:var(--soft);box-shadow:none;cursor:default}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* finish */
+.win{text-align:center;padding-top:30px}
+.win .sticker{font-size:7rem;line-height:1;animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.win h1{font-size:2rem;margin:10px 0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-40px;font-style:normal;font-size:1.8rem;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
+/* grown-ups */
+#g{font:600 17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#g h2{font-size:1.25rem;margin:0 0 8px}
+#g .box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 3px 0 var(--line)}
+#g label{display:block;margin:8px 0 4px;font-weight:700}
+#g input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#g .chk{display:flex;gap:10px;align-items:center;font-weight:600}
+#g .chk input{width:22px;height:22px}
+#g .b{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--sky);color:#fff;margin:10px 8px 0 0}
+#g .b.ghost{background:none;border:2px solid var(--sky);color:var(--sky)}
+#g .b.red{background:none;border:2px solid var(--bad);color:var(--bad)}
+#g table{width:100%;border-collapse:collapse;font-size:.95rem}
+#g td,#g th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+#g .note{color:var(--soft);font-size:.95rem}
+#g .h3{font-size:1.05rem;margin:16px 0 6px}
+#g .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#g .stat{background:var(--bg);border-radius:12px;padding:10px}
+#g .stat b{display:block;font-size:1.4rem}
+#g .stat span{color:var(--soft);font-size:.9rem}
+#g .scroll{max-height:320px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="verHead" id="verHome">Ver: 12/06/2026 (Places)</div>
+  <div class="logLine" id="logLine"></div>
+  <div class="hello"><h1 id="hi">Hi! 👋</h1><span class="count" id="count"></span></div>
+  <div class="today" id="todayCard"></div>
+  <h2 class="sec">My journey</h2>
+  <div class="path" id="path"></div>
+  <button class="grown" id="grownBtn"><span>⚙️ Grown-ups: press and hold</span></button>
+  <div class="grownTip" id="grownTip"></div>
+</section>
+
+<!-- LESSON -->
+<section class="screen" id="lesson">
+  <div class="top"><button class="x" id="quit" aria-label="Go home">🏠</button><div class="dots" id="dots"></div></div>
+  <div class="card" id="stage"></div>
+</section>
+
+<!-- FINISH -->
+<section class="screen" id="finish">
+  <div class="win">
+    <div class="sticker" id="winSticker"></div>
+    <h1 id="winTitle">You did it!</h1>
+    <p id="winText"></p>
+    <button class="next" id="winHome">🏠 Home</button>
+  </div>
+</section>
+
+<!-- GROWN-UPS -->
+<section class="screen" id="g">
+  <div class="box hidden" id="fBanner" style="border:3px solid var(--bad)">
+    <h2>⚠️ Log folder needs reconnecting</h2>
+    <p id="fBannerText"></p>
+    <button class="b" id="fBannerBtn">Reconnect folder</button>
+    <p class="note">If the browser asks, choose <b>Allow on every visit</b> so it keeps saving on its own.</p>
+  </div>
+  <div class="box">
+    <h2>Settings</h2>
+    <label for="gName">His name</label>
+    <input type="text" id="gName" placeholder="e.g. Aran">
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="gListen"> Listen first: answers appear only after the question is read aloud (recommended)</label>
+    <button class="b" id="gSave">Save</button>
+    <div class="note" id="gMsg"></div>
+  </div>
+  <div class="box">
+    <h2>Activity</h2>
+    <div id="aSummary"></div>
+    <h3 class="h3">Last 7 days</h3>
+    <div id="aWeek"></div>
+    <h3 class="h3">Tricky questions</h3>
+    <p class="note">Questions he got wrong most often. Good ones to practice together.</p>
+    <div id="aTricky"></div>
+    <h3 class="h3">Recent activity</h3>
+    <div id="aRecent"></div>
+    <button class="b ghost" id="aCsv">Download log (CSV)</button>
+  </div>
+  <div class="box">
+    <h2>Log folder on this computer</h2>
+    <p class="note">Works in Chrome or Edge. Connect a folder once (for example <b>C:\Users\Public\MathQuest</b>). The app then writes three files there automatically:<br>
+    • <b>FunTime_Lesson_Log.csv</b>: one row per lesson (same columns as the old funtime-log.csv, with his full history)<br>
+    • <b>FunTime_Progress_Log.csv</b>: one row for every answer<br>
+    • <b>FunTime_Session_Log.csv</b>: one summary row per session<br>
+    The old <b>funtime-log.csv</b> is no longer used.</p>
+    <div class="note" id="fStatus"></div>
+    <button class="b" id="fConnect">Connect folder</button>
+    <button class="b ghost hidden" id="fReconnect">Reconnect folder</button>
+  </div>
+  <div class="box">
+    <h2>Skills</h2>
+    <p class="note">Each question he has missed before. <b>Mastered</b> = right on the first try 3 times in a row. Tricky practice on the home screen works on the ones that aren't mastered yet.</p>
+    <div id="gSkills"></div>
+  </div>
+  <div class="box">
+    <h2>Progress</h2>
+    <p class="note">"First try" = questions he got right on the first tap. Repeat lessons with low scores.</p>
+    <div id="gTable"></div>
+  </div>
+  <div class="box">
+    <button class="b red" id="gReset">Start over (erase progress)</button>
+    <p class="note">Starting over keeps the activity log.</p>
+  </div>
+  <button class="b" id="gBack">← Back</button>
+  <div class="ver"><b>Ver: 12/06/2026 (Places)</b></div>
+</section>
+
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script src="local-csv-logger.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function el(t,c,h){ var e=document.createElement(t); if(c) e.className=c; if(h!==undefined) e.innerHTML=h; return e; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function pad(n){ return (n<10?"0":"")+n; }
+function today(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t; } return a; }
+/* say(text, done): speaks, then calls done() when the voice has finished.
+   If speech is missing or silent, done() still runs after a time based on the text length. */
+var sayId=0, pendingDone=null;
+function say(t,done){
+  var txt=String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B05}-\u{2B07}\u{27A1}]/gu,"").trim();
+  var id=++sayId, t0=Date.now();
+  if(done) pendingDone=done;
+  var est=Math.min(9000,700+txt.length*70), minWait=Math.min(1800,est*0.6);
+  function fin(){
+    if(id!==sayId) return;                      /* a newer sentence took over */
+    var wait=Math.max(0,t0+minWait-Date.now());
+    setTimeout(function(){ if(id!==sayId) return; var d=pendingDone; pendingDone=null; if(d) d(); }, wait+250);
+  }
+  try{
+    if(window.speechSynthesis){
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(txt); u.rate=.85;
+      u.onend=fin; u.onerror=fin;
+      speechSynthesis.speak(u);
+    }
+  }catch(e){}
+  setTimeout(fin,est+1500);                      /* safety net if the voice never reports "finished" */
+}
+function listenFirst(){ return S.listenFirst!==false; }
+/* lock a set of answer buttons (or a Next button) until the voice is done */
+function lockOpts(box,badge,on){
+  box.classList.toggle("locked",on); if(badge) badge.classList.toggle("hidden",!on);
+  if(!on && cur) cur.qReady=Date.now();
+}
+function waitNext(btn,text){
+  if(!listenFirst()){ say(text); return; }
+  btn.disabled=true; btn.classList.add("wait"); btn.textContent="👂 Listen…";
+  say(text,function(){ btn.disabled=false; btn.classList.remove("wait"); btn.textContent="Next ▶"; });
+}
+function optWords(list){ var w=list.filter(Boolean); if(w.length<2) return ""; return " "+w.slice(0,-1).join(", ")+", or "+w[w.length-1]+"?"; }
+
+/* ---------- storage ---------- */
+var KEY="timeFun.v1";
+function blank(){ return {name:"",done:{},newDate:"",log:[]}; }
+function logEvent(e){ e.ts=new Date().toISOString(); S.log=S.log||[]; S.log.push(e); if(S.log.length>5000) S.log=S.log.slice(-5000); save(); writeRow("lessons",lessonRow(e)); }
+var S=(function(){ try{ var r=localStorage.getItem(KEY); return r?Object.assign(blank(),JSON.parse(r)):blank(); }catch(e){ return blank(); } })();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ---------- pictures ---------- */
+function clockSVG(h,m){
+  var s="<svg viewBox='0 0 200 200' role='img' aria-label='clock'>";
+  s+="<circle cx='100' cy='100' r='94' fill='var(--face)' stroke='var(--ink)' stroke-width='6'/>";
+  for(var i=1;i<=12;i++){ var a=i*Math.PI/6; s+="<text x='"+(100+74*Math.sin(a)).toFixed(1)+"' y='"+(100-74*Math.cos(a)+8).toFixed(1)+"' text-anchor='middle' font-size='22' font-weight='900' fill='var(--ink)' font-family='Nunito,sans-serif'>"+i+"</text>"; }
+  var ha=((h%12)+m/60)*30*Math.PI/180, ma=m*6*Math.PI/180;
+  s+="<line x1='100' y1='100' x2='"+(100+44*Math.sin(ha)).toFixed(1)+"' y2='"+(100-44*Math.cos(ha)).toFixed(1)+"' stroke='var(--hand-h)' stroke-width='10' stroke-linecap='round'/>";
+  s+="<line x1='100' y1='100' x2='"+(100+66*Math.sin(ma)).toFixed(1)+"' y2='"+(100-66*Math.cos(ma)).toFixed(1)+"' stroke='var(--hand-m)' stroke-width='6' stroke-linecap='round'/>";
+  return s+"<circle cx='100' cy='100' r='7' fill='var(--ink)'/></svg>";
+}
+var DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function vis(v){
+  if(!v) return "";
+  if(v.clock) return "<div class='vis'>"+clockSVG(v.clock[0],v.clock[1])+"</div>";
+  if(v.digital) return "<div class='vis'><span class='digital'>"+v.digital[0]+":"+pad(v.digital[1])+(v.ap?"<small>"+v.ap+"</small>":"")+"</span></div>";
+  if(v.week){ return "<div class='week'>"+DAYS.map(function(d,i){ return "<span class='"+(v.week.indexOf(i)>=0?"hl":"")+"'>"+d.slice(0,3)+"</span>"; }).join("")+"</div>"; }
+  if(v.nest){ var names=v.nest.slice().reverse(), h2="", close="";
+    names.forEach(function(n,i){ var lv=4-names.length+i; var k=PL[n]?KIND[PL[n][0]]:null;
+      h2+="<div class='lv"+lv+(v.hl===n?" hl":"")+"'><b>"+(k?k.e+" "+cap(k.w)+": ":"")+esc(n)+"</b>"; close+="</div>"; });
+    return "<div class='nest'>"+h2+close+"</div>"; }
+  if(v.hours){ var h=""; for(var i=1;i<=24;i++){ h+="<span class='"+(i>=7&&i<=20?"d":"n")+"'>"+i+"</span>"; } return "<div class='vis hours'>"+h+"</div><div style='font-size:1rem;color:var(--soft)'>☀️ day hours &nbsp; 🌙 night hours</div>"; }
+  return "";
+}
+function icon(i){ if(i && typeof i==="object" && i.clock) return clockSVG(i.clock[0],i.clock[1]); return i?esc(i):""; }
+
+/* ---------- lessons ---------- */
+/* L = learn card; P = pick the answer (first option is correct, shown shuffled); O = tap in order */
+function L(e,txt,v){ return {k:"L",e:e,txt:txt,v:v}; }
+function P(q,opts,yes,v,why){ return {k:"P",q:q,o:opts,yes:yes,v:v,why:why}; }
+function O(q,opts,yes){ return {k:"O",q:q,o:opts,yes:yes}; }
+
+/* ---------- places data (kept small and personal) ---------- */
+var PL={
+  "South Windsor":["city","Connecticut"],"Hartford":["city","Connecticut"],"Boston":["city","Massachusetts"],
+  "New York City":["city","USA"],"Hyderabad":["city","Telangana"],"Miami":["city","Florida"],
+  "Connecticut":["state","USA"],"Massachusetts":["state","USA"],"Florida":["state","USA"],"Texas":["state","USA"],"California":["state","USA"],"Telangana":["state","India"],
+  "USA":["country","North America"],"Canada":["country","North America"],"Mexico":["country","North America"],"India":["country","Asia"],"China":["country","Asia"],"Japan":["country","Asia"],
+  "North America":["continent",""],"Asia":["continent",""],"Europe":["continent",""],"Africa":["continent",""]
+};
+var KIND={city:{w:"city or town",pl:"cities",e:"🏙️",rule:"Cities and towns are the smallest places."},
+          state:{w:"state",pl:"states",e:"🗺️",rule:"A state has many cities inside it."},
+          country:{w:"country",pl:"countries",e:"🏳️",rule:"A country has many states inside it."},
+          continent:{w:"continent",pl:"continents",e:"🌍",rule:"A continent is the biggest. It has many countries inside it."}};
+function placeSay(n){ var p=PL[n], k=KIND[p[0]]; var a=(n==="South Windsor")?"South Windsor is our town":(n==="Hyderabad"?"Hyderabad is the city where family lives":n+" is a "+k.w);
+  return a+(p[1]?", in "+(p[1]==="USA"?"the USA":p[1])+".":"."); }
+/* "X is a ...?" with category answers */
+function GT(n,others){ var t=PL[n][0]; var opts=[[KIND[t].e,cap(KIND[t].w)]].concat(others.map(function(o){return [KIND[o].e,cap(KIND[o].w)];}));
+  return P(n+" is a...",opts,"Yes! "+placeSay(n),null,placeSay(n)+" "+KIND[t].rule); }
+/* "Which one is a <kind>?" with place-name answers (no icons: icons would give the answer away) */
+function GW(kind,right,wrong){ var all=[right].concat(wrong); var st=P("Which one is a "+KIND[kind].w+"?",all.map(function(n){return ["",n];}),"Yes! "+placeSay(right),null,all.map(placeSay).join(" "));
+  st.lbl=st.q+" ("+all.join(" / ")+")"; return st; }
+/* "<place> is inside which <kind>?" */
+function GI(n,wrong){ var par=PL[n][1], k=PL[par][0]; var st=P(n+" is inside which "+KIND[k].w+"?",[["",par],["",wrong]],"Yes! "+n+" is inside "+(par==="USA"?"the USA":par)+".",null,placeSay(n)+" "+wrong+" is somewhere else."); return st; }
+/* "Tap all the <kind>" */
+function GA(kind,names){ return {k:"A",q:"Tap all the "+KIND[kind].pl+".",o:names,ans:names.filter(function(n){return PL[n][0]===kind;}),type:kind,
+  yes:"Yes! "+names.filter(function(n){return PL[n][0]===kind;}).join(", ")+" are "+KIND[kind].pl+"."}; }
+function cap(w){ return w.charAt(0).toUpperCase()+w.slice(1); }
+
+function buildLessons(){
+  var d=new Date(), wd=(d.getDay()+6)%7, tom=(wd+1)%7, yes=(wd+6)%7;
+  return [
+  {t:"Parts of the day",e:"🌅",s:[
+    L("🌅","Every day has parts: morning, afternoon, evening and night."),
+    L("☀️","Morning is when we wake up and go to school."),
+    P("When do you wake up?",[["🌅","Morning"],["🌙","Night"]],"Yes! We wake up in the morning."),
+    P("When is it dark and we sleep?",[["🌙","Night"],["☀️","Afternoon"]],"Yes! We sleep at night."),
+    P("When does the bus bring you home?",[["🚌","Afternoon"],["🌅","Early morning"]],"Yes! The bus brings you home in the afternoon.")]},
+  {t:"The day in order",e:"🔄",s:[
+    L("🔄","The day goes in order: morning, afternoon, evening, night. Then a new day starts."),
+    O("Put the day in order.",[["🌅","Morning"],["☀️","Afternoon"],["🌆","Evening"],["🌙","Night"]],"Great! Morning, afternoon, evening, night."),
+    P("What comes after morning?",[["☀️","Afternoon"],["🌙","Night"]],"Yes! Afternoon comes after morning."),
+    P("What comes after night?",[["🌅","Morning"],["🌆","Evening"]],"Yes! After night, a new morning comes.")]},
+  {t:"Day and night",e:"🌗",s:[
+    L("☀️","Day is when the sun is up. It is light outside."),
+    L("🌙","Night is when the sun is down. It is dark outside."),
+    L("🌗","One day and one night together make one whole day."),
+    P("Is school in the day or at night?",[["☀️","Day"],["🌙","Night"]],"Yes! School is in the day."),
+    P("When do you sleep?",[["🌙","Night"],["☀️","Day"]],"Yes! We sleep at night."),
+    P("Day and night together make...",[["📅","One whole day"],["⏱️","One minute"]],"Yes! Day and night make one whole day.")]},
+  {t:"24 hours",e:"🕛",s:[
+    L("🕛","One whole day has 24 hours.",{hours:1}),
+    L("🛏️","From waking up today to waking up tomorrow is about 24 hours."),
+    P("How many hours are in one day?",[["","24"],["","10"],["","100"]],"Yes! One day has 24 hours."),
+    P("From wake up today to wake up tomorrow is...",[["📅","One day"],["⏱️","One minute"]],"Yes! That is one whole day."),
+    P("One more time! Hours in a day?",[["","24"],["","12"]],"Yes! 24 hours in a day.")]},
+  {t:"How long is an hour?",e:"⏳",s:[
+    L("📺","An hour is long. Two TV shows are about one hour."),
+    L("🎬","A movie is about 2 hours."),
+    L("🪥","Brushing teeth is only 2 minutes. Much shorter than an hour!"),
+    P("Which is about one hour?",[["📺","Two TV shows"],["🪥","Brushing teeth"]],"Yes! Two TV shows are about one hour."),
+    P("Which is longer?",[["🎬","A movie"],["🚗","Car to school"]],"Yes! A movie is about 2 hours."),
+    P("Is an hour short or long?",[["🐢","Long"],["⚡","Short"]],"Yes! An hour is long.")]},
+  {t:"The clock",e:"🕒",s:[
+    L("🕒","A clock shows us the time. It has the numbers 1 to 12.",{clock:[3,0]}),
+    L("👆","The short hand shows the hour. The long hand shows the minutes.",{clock:[3,0]}),
+    P("Which hand shows the hour?",[["⬛","Short hand"],["🟥","Long hand"]],"Yes! The short hand shows the hour."),
+    P("What is the biggest number on the clock?",[["","12"],["","24"]],"Yes! The clock goes up to 12.")]},
+  {t:"O'clock",e:"🕖",s:[
+    L("🕖","When the long hand points to 12, it is o'clock. This is 7 o'clock.",{clock:[7,0]}),
+    L("🕒","Short hand on 3. Long hand on 12. It is 3 o'clock.",{clock:[3,0]}),
+    P("What time is it?",[["","8 o'clock"],["","12 o'clock"],["","4 o'clock"]],"Yes! It is 8 o'clock.",{clock:[8,0]}),
+    P("What time is it?",[["","2 o'clock"],["","12 o'clock"],["","6 o'clock"]],"Yes! It is 2 o'clock.",{clock:[2,0]}),
+    P("What time is it?",[["","11 o'clock"],["","1 o'clock"]],"Yes! It is 11 o'clock.",{clock:[11,0]})]},
+  {t:"Digital clock",e:"🔢",s:[
+    L("📱","A digital clock shows numbers. 7:00 means 7 o'clock.",{digital:[7,0]}),
+    L("👀","The number before the dots is the hour.",{digital:[9,0]}),
+    P("What time is it?",[["","8 o'clock"],["","10 o'clock"]],"Yes! 8:00 is 8 o'clock.",{digital:[8,0]}),
+    P("Which clock shows the same time?",[[{clock:[4,0]},""],[{clock:[9,0]},""]],"Yes! Both say 4 o'clock.",{digital:[4,0]}),
+    P("What time is it?",[["","12 o'clock"],["","2 o'clock"]],"Yes! 12:00 is 12 o'clock.",{digital:[12,0]})]},
+  {t:"AM and PM",e:"🌞",s:[
+    L("🔁","The clock goes to 12. But a day has 24 hours. So the clock goes around 2 times every day."),
+    L("🌞","AM is the morning.",{digital:[7,0],ap:"AM"}),
+    L("🌙","PM is the afternoon, evening and night.",{digital:[9,0],ap:"PM"}),
+    P("You wake up at 7:00...",[["🌞","AM"],["🌙","PM"]],"Yes! Morning is AM."),
+    P("You go to bed at 9:00...",[["🌙","PM"],["🌞","AM"]],"Yes! Night is PM."),
+    P("How many times does the clock go around in one day?",[["","2 times"],["","10 times"]],"Yes! 2 times. 12 and 12 make 24.")]},
+  {t:"Minutes",e:"⏱️",s:[
+    L("⏱️","An hour is made of minutes. One hour has 60 minutes."),
+    L("🪥","A minute is short. Brushing your teeth takes about 2 minutes."),
+    P("How many minutes are in one hour?",[["","60"],["","24"],["","12"]],"Yes! 60 minutes in one hour."),
+    P("Which is shorter?",[["⏱️","1 minute"],["⏳","1 hour"]],"Yes! A minute is shorter than an hour."),
+    P("Brushing teeth takes about...",[["⏱️","2 minutes"],["⏳","2 hours"]],"Yes! About 2 minutes.")]},
+  {t:"Getting ready",e:"🎒",s:[
+    L("🎒","You get ready for school in about 20 minutes. Great job!"),
+    L("⏳","20 minutes is shorter than one hour. Getting ready 3 times is about one hour."),
+    P("Getting ready takes about...",[["⏱️","20 minutes"],["⏳","20 hours"]],"Yes! About 20 minutes."),
+    P("Which takes longer?",[["🎒","Getting ready"],["🪥","Brushing teeth"]],"Yes! Getting ready takes longer."),
+    P("Is getting ready shorter or longer than an hour?",[["⚡","Shorter"],["🐢","Longer"]],"Yes! 20 minutes is shorter than an hour.")]},
+  {t:"Car and bus",e:"🚗",s:[
+    L("🚗","School is 1 mile away. The car ride takes about 5 minutes."),
+    L("🚌","The bus home takes longer. It stops to let other kids get off."),
+    P("The car ride to school takes about...",[["⏱️","5 minutes"],["⏳","5 hours"]],"Yes! About 5 minutes."),
+    P("Which is faster?",[["🚗","Car to school"],["🚌","Bus home"]],"Yes! The car is faster."),
+    P("Why is the bus slower?",[["🛑","It makes stops"],["😴","The bus is tired"]],"Yes! The bus stops for other kids.")]},
+  {t:"Half past",e:"🕢",s:[
+    L("🕢","When the long hand points to 6, it is half past. This is half past 7.",{clock:[7,30]}),
+    L("📱","Half past 7 is 7:30. 30 minutes is half an hour.",{digital:[7,30]}),
+    P("What time is it?",[["","Half past 3"],["","3 o'clock"]],"Yes! Half past 3.",{clock:[3,30]}),
+    P("What time is it?",[["","Half past 9"],["","9 o'clock"]],"Yes! 9:30 is half past 9.",{digital:[9,30]}),
+    P("Half an hour is how many minutes?",[["","30"],["","60"]],"Yes! Half an hour is 30 minutes.")]},
+  {t:"Minutes or hours?",e:"⚖️",s:[
+    L("⚖️","Some things take minutes. Some things take hours."),
+    P("Brushing teeth takes...",[["⏱️","Minutes"],["⏳","Hours"]],"Yes! Just minutes."),
+    P("Watching a movie takes...",[["⏳","Hours"],["⏱️","Minutes"]],"Yes! About 2 hours."),
+    P("Car to school takes...",[["⏱️","Minutes"],["⏳","Hours"]],"Yes! About 5 minutes."),
+    P("Sleeping at night takes...",[["⏳","Hours"],["⏱️","Minutes"]],"Yes! We sleep for many hours."),
+    P("A school day takes...",[["⏳","Hours"],["⏱️","Minutes"]],"Yes! School is many hours.")]},
+  {t:"Small to big",e:"📏",s:[
+    L("👏","A second is very quick. Clap your hands! That is about 1 second."),
+    L("📏","Second, minute, hour, day. Each one is bigger than the one before."),
+    O("Put them in order, smallest to biggest.",[["👏","Second"],["⏱️","Minute"],["⏳","Hour"],["📅","Day"]],"Great! Second, minute, hour, day."),
+    P("Which is the biggest?",[["📅","Day"],["⏱️","Minute"]],"Yes! A day is the biggest."),
+    P("Which is the smallest?",[["👏","Second"],["⏳","Hour"]],"Yes! A second is the smallest.")]},
+  {t:"Days of the week",e:"📅",s:[
+    L("📅","A week has 7 days.",{week:[0,1,2,3,4,5,6]}),
+    L("🗓️","Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.",{week:[0,1,2,3,4,5,6]}),
+    P("How many days are in a week?",[["","7"],["","24"],["","5"]],"Yes! 7 days in a week."),
+    O("Put the days in order.",[["","Monday"],["","Tuesday"],["","Wednesday"],["","Thursday"]],"Great! Monday, Tuesday, Wednesday, Thursday."),
+    P("What comes after Friday?",[["","Saturday"],["","Monday"]],"Yes! Saturday comes after Friday.")]},
+  {t:"School days and weekend",e:"🏫",s:[
+    L("🏫","Monday to Friday are school days. That is 5 days.",{week:[0,1,2,3,4]}),
+    L("🎉","Saturday and Sunday are the weekend. No school!",{week:[5,6]}),
+    P("Is Saturday a school day?",[["🎉","No"],["🏫","Yes"]],"Right! Saturday is the weekend."),
+    P("How many school days are in a week?",[["","5"],["","7"]],"Yes! 5 school days."),
+    P("Which day is the weekend?",[["","Sunday"],["","Wednesday"]],"Yes! Sunday is the weekend.")]},
+  {t:"Yesterday, today, tomorrow",e:"🗓️",s:[
+    L("👉","Today is now. Yesterday was the day before. Tomorrow is the day after."),
+    L("🗓️","If today is Monday, tomorrow is Tuesday. Yesterday was Sunday.",{week:[0]}),
+    P("If today is Tuesday, tomorrow is...",[["","Wednesday"],["","Monday"]],"Yes! Wednesday."),
+    P("If today is Friday, yesterday was...",[["","Thursday"],["","Saturday"]],"Yes! Thursday."),
+    P("Which comes first?",[["⬅️","Yesterday"],["➡️","Tomorrow"]],"Yes! Yesterday comes first.")]},
+  {t:"What day is today?",e:"📆",s:[
+    L("📆","Today is "+DAYS[wd]+".",{week:[wd]}),
+    P("What day is today?",[["",DAYS[wd]],["",DAYS[(wd+3)%7]]],"Yes! Today is "+DAYS[wd]+".",{week:[wd]}),
+    P("What day is tomorrow?",[["",DAYS[tom]],["",DAYS[yes]]],"Yes! Tomorrow is "+DAYS[tom]+"."),
+    P("Is today a school day?",wd<5?[["🏫","Yes"],["🎉","No"]]:[["🎉","No"],["🏫","Yes"]],wd<5?"Yes! "+DAYS[wd]+" is a school day.":"Right! "+DAYS[wd]+" is the weekend.")]},
+  {t:"Before and after",e:"↔️",s:[
+    L("↔️","Some things happen before. Some things happen after."),
+    L("🎒","First you get ready. After that, you go to school."),
+    P("What do you do before school?",[["🎒","Get ready"],["🚌","Bus home"]],"Yes! You get ready before school."),
+    P("What happens after school?",[["🚌","Bus home"],["🛏️","Wake up"]],"Yes! After school, the bus brings you home."),
+    O("Put your day in order.",[["🛏️","Wake up"],["🎒","Get ready"],["🚗","Car to school"],["🚌","Bus home"]],"Great! That is your day in order.")]},
+  {t:"Same number, AM or PM",e:"🍽️",s:[
+    L("🥣","Breakfast at 7:00 AM is in the morning.",{digital:[7,0],ap:"AM"}),
+    L("🍽️","Dinner at 7:00 PM is in the evening. Same number, different time!",{digital:[7,0],ap:"PM"}),
+    P("Breakfast is at 7:00...",[["🌞","AM"],["🌙","PM"]],"Yes! Breakfast is AM."),
+    P("Dinner is at 7:00...",[["🌙","PM"],["🌞","AM"]],"Yes! Dinner is PM."),
+    P("3:00 PM is in the...",[["☀️","Afternoon"],["🌙","Middle of the night"]],"Yes! 3 PM is the afternoon.",{digital:[3,0],ap:"PM"})]},
+  {t:"One hour later",e:"⏰",s:[
+    L("⏰","Every hour, the short hand moves to the next number.",{clock:[2,0]}),
+    P("It is 2 o'clock. One hour later it is...",[["","3 o'clock"],["","1 o'clock"]],"Yes! 3 o'clock.",{clock:[2,0]}),
+    P("It is 5 o'clock. Two hours later it is...",[["","7 o'clock"],["","6 o'clock"]],"Yes! 7 o'clock.",{clock:[5,0]}),
+    P("It is 11 o'clock. One hour later it is...",[["","12 o'clock"],["","10 o'clock"]],"Yes! 12 o'clock.",{clock:[11,0]})]},
+  {t:"Time review",e:"🔁",s:[
+    L("🔁","Let's remember what you learned!"),
+    P("Hours in one day?",[["","24"],["","60"]],"Yes! 24 hours."),
+    P("Minutes in one hour?",[["","60"],["","24"]],"Yes! 60 minutes."),
+    P("Days in one week?",[["","7"],["","12"]],"Yes! 7 days."),
+    P("What time is it?",[["","Half past 4"],["","4 o'clock"]],"Yes! Half past 4.",{clock:[4,30]}),
+    P("You eat breakfast in the...",[["🌞","AM"],["🌙","PM"]],"Yes! Morning is AM.")]},
+  {t:"Time champion",e:"🏆",s:[
+    L("🏆","Last lesson! Show what you know."),
+    O("Smallest to biggest.",[["👏","Second"],["⏱️","Minute"],["⏳","Hour"],["📅","Day"],["🗓️","Week"]],"Amazing! Second, minute, hour, day, week."),
+    P("What time is it?",[["","10 o'clock"],["","2 o'clock"]],"Yes! 10 o'clock.",{clock:[10,0]}),
+    P("Getting ready takes about...",[["⏱️","20 minutes"],["⏳","2 hours"]],"Yes! About 20 minutes."),
+    P("Which takes longer?",[["🚌","Bus home"],["🚗","Car to school"]],"Yes! The bus makes stops."),
+    O("Put the day in order.",[["🌅","Morning"],["☀️","Afternoon"],["🌆","Evening"],["🌙","Night"]],"You are a Time Champion!")]},
+
+  /* ===== Level 2 (added Dec 2026 from his log): how long things take, then harder clock times ===== */
+  {t:"Little things take minutes",e:"🪥",s:[
+    L("🪥","Brushing teeth takes 2 minutes. That is short!"),
+    L("👟","Putting on shoes takes about 1 minute. Washing hands takes about 1 minute."),
+    P("Brushing teeth takes about...",[["⏱️","2 minutes"],["⏳","2 hours"]],"Yes! About 2 minutes.",null,"Brushing is quick. 2 hours is longer than a whole movie! Teeth take 2 minutes."),
+    P("Putting on shoes takes about...",[["⏱️","1 minute"],["⏳","1 hour"]],"Yes! About 1 minute.",null,"Shoes are quick. 1 hour is very long. Shoes take 1 minute."),
+    P("Which takes about 2 minutes?",[["🪥","Brushing teeth"],["🏫","A school day"]],"Yes! Brushing teeth.",null,"A school day is many hours. Brushing teeth is only 2 minutes.")]},
+  {t:"Big things take hours",e:"🏫",s:[
+    L("🏫","A school day takes about 6 hours. From morning to afternoon."),
+    L("🌙","Sleeping at night takes many hours."),
+    L("🎬","A movie takes about 2 hours."),
+    P("A school day takes...",[["⏳","Hours"],["⏱️","Minutes"]],"Yes! Many hours.",null,"School starts in the morning and ends in the afternoon. That is many hours."),
+    P("Sleeping at night takes...",[["⏳","Hours"],["⏱️","Minutes"]],"Yes! Many hours.",null,"You sleep all night, from bedtime until morning. That is many hours."),
+    P("Which takes hours?",[["🎬","A movie"],["🪥","Brushing teeth"]],"Yes! A movie takes about 2 hours.",null,"Brushing teeth takes 2 minutes. A movie takes about 2 hours.")]},
+  {t:"An hour is long",e:"⏳",s:[
+    L("⏳","An hour is 60 minutes. That is long!"),
+    L("🎒","Getting ready takes 20 minutes. Getting ready 3 times is about 1 hour."),
+    L("📺","Two TV shows take about 1 hour."),
+    P("Is an hour short or long?",[["🐢","Long"],["⚡","Short"]],"Yes! An hour is long.",null,"An hour is 60 minutes. That is as long as getting ready 3 times!"),
+    P("Which takes about one hour?",[["📺","Two TV shows"],["🪥","Brushing teeth"]],"Yes! Two TV shows.",null,"Brushing teeth is only 2 minutes. Two TV shows are about 1 hour."),
+    P("Getting ready takes 20 minutes. Is that shorter or longer than an hour?",[["⚡","Shorter"],["🐢","Longer"]],"Yes! 20 minutes is shorter than an hour.",null,"20 minutes is less than 60 minutes. So getting ready is shorter than an hour.")]},
+  {t:"Half an hour",e:"🕧",s:[
+    L("🍕","Half means one of 2 equal parts."),
+    L("⏳","One hour is 60 minutes. Half of 60 is 30. So half an hour is 30 minutes."),
+    L("🕢","The long hand goes halfway around the clock. That is 30 minutes.",{clock:[7,30]}),
+    P("Half an hour is...",[["","30 minutes"],["","60 minutes"]],"Yes! Half an hour is 30 minutes.",null,"A whole hour is 60 minutes. Half is smaller. Half an hour is 30 minutes."),
+    P("A whole hour is...",[["","60 minutes"],["","30 minutes"]],"Yes! A whole hour is 60 minutes.",null,"Half an hour is 30. A whole hour is bigger: 60 minutes."),
+    P("Which is longer?",[["⏳","1 hour"],["🕧","Half an hour"]],"Yes! 1 hour is longer.",null,"Half an hour is only part of an hour. 1 hour is longer.")]},
+  {t:"Hour hand and minute hand",e:"🕓",s:[
+    L("⬛","The short black hand is the hour hand. It moves slowly.",{clock:[4,0]}),
+    L("🟥","The long red hand is the minute hand. It moves fast, all the way around every hour.",{clock:[4,0]}),
+    P("Which hand shows the hour?",[["⬛","Short hand"],["🟥","Long hand"]],"Yes! The short hand shows the hour.",{clock:[4,0]},"The short hand is the hour hand. It moves slowly, one number each hour."),
+    P("Which hand is longer?",[["🟥","Minute hand"],["⬛","Hour hand"]],"Yes! The minute hand is long.",null,"The minute hand is the long red one. The hour hand is short."),
+    P("Which hand moves faster?",[["🟥","Minute hand"],["⬛","Hour hand"]],"Yes! The minute hand is fast.",null,"The minute hand goes all the way around every hour. The hour hand only moves one number.")]},
+  {t:"Bus or car: which is longer?",e:"🚌",s:[
+    L("🚗","The car goes straight to school. About 5 minutes."),
+    L("🚌","The bus stops for other kids. So the bus takes longer."),
+    P("Which takes longer?",[["🚌","Bus home"],["🚗","Car to school"]],"Yes! The bus takes longer.",null,"The bus stops many times. Stops take extra time, so the bus is longer."),
+    P("The car ride to school takes about...",[["⏱️","5 minutes"],["⏳","5 hours"]],"Yes! About 5 minutes.",null,"School is close, only 1 mile. The car takes about 5 minutes. 5 hours is almost a whole school day!"),
+    P("Why does the bus take longer?",[["🛑","It stops for other kids"],["🐢","The bus is tired"]],"Yes! The bus makes stops.",null,"The bus stops to let other kids get on and off. That takes extra time.")]},
+  {t:"Quarter past",e:"🕒",s:[
+    L("🕒","When the long hand points to 3, it is quarter past. That is 15 minutes after the hour.",{clock:[3,15]}),
+    L("📱","Quarter past 3 is 3:15.",{digital:[3,15]}),
+    P("What time is it?",[["","Quarter past 8"],["","Half past 8"]],"Yes! Quarter past 8.",{clock:[8,15]},"The long hand is on 3. That means quarter past."),
+    P("What time is it?",[["","Quarter past 2"],["","2 o'clock"]],"Yes! 2:15 is quarter past 2.",{digital:[2,15]},"15 minutes after 2 is quarter past 2."),
+    P("Quarter past means how many minutes after the hour?",[["","15"],["","30"]],"Yes! 15 minutes.",null,"Half past is 30. Quarter past is smaller: 15 minutes.")]},
+  {t:"Quarter to",e:"🕘",s:[
+    L("🕘","When the long hand points to 9, it is quarter to. That is 15 minutes before the next hour.",{clock:[4,45]}),
+    L("📱","Quarter to 5 is 4:45.",{digital:[4,45]}),
+    P("What time is it?",[["","Quarter to 7"],["","Quarter past 6"]],"Yes! Quarter to 7.",{clock:[6,45]},"The long hand is on 9. It is 15 minutes before 7. Quarter to 7."),
+    P("What time is it?",[["","Quarter to 3"],["","Half past 2"]],"Yes! 2:45 is quarter to 3.",{digital:[2,45]},"2:45 is 15 minutes before 3. That is quarter to 3."),
+    P("Quarter to means 15 minutes...",[["","Before the hour"],["","After the hour"]],"Yes! Before the hour.",null,"Quarter TO means we are going TO the next hour. It is 15 minutes before.")]},
+  {t:"Five-minute times",e:"🔢",s:[
+    L("📱","7:05 means 5 minutes after 7.",{digital:[7,5]}),
+    L("🕐","On a clock, the long hand on 1 means 5 minutes. On 2 means 10 minutes. Count by 5s!",{clock:[7,5]}),
+    P("3:10 is how many minutes after 3?",[["","10 minutes"],["","3 minutes"]],"Yes! 10 minutes.",{digital:[3,10]},"Look after the dots: 10. That is 10 minutes after 3."),
+    P("The long hand is on 2. How many minutes?",[["","10 minutes"],["","2 minutes"]],"Yes! 10 minutes.",{clock:[9,10]},"Count by 5s: on 1 is 5, on 2 is 10."),
+    P("What is 2:45?",[["","Quarter to 3"],["","Quarter past 2"]],"Yes! Quarter to 3.",{digital:[2,45]},"45 minutes is 15 minutes before 3. Quarter to 3.")]},
+  {t:"Level 2 champion",e:"🥇",s:[
+    L("🥇","Level 2 champion! Show what you know."),
+    O("Shortest to longest.",[["🪥","Brushing teeth"],["🎒","Getting ready"],["🎬","A movie"],["🏫","A school day"]],"Amazing! 2 minutes, 20 minutes, 2 hours, 6 hours."),
+    P("Half an hour is...",[["","30 minutes"],["","60 minutes"]],"Yes! 30 minutes.",null,"A whole hour is 60. Half an hour is 30 minutes."),
+    P("What time is it?",[["","Quarter past 5"],["","Quarter to 5"]],"Yes! Quarter past 5.",{clock:[5,15]},"The long hand is on 3. That is quarter past."),
+    P("Which hand shows the hour?",[["⬛","Short hand"],["🟥","Long hand"]],"Yes! The short hand.",null,"The short hand is the hour hand."),
+    P("Brushing teeth takes about...",[["⏱️","2 minutes"],["⏳","2 hours"]],"You are a Level 2 champion!",null,"Brushing is quick. Teeth take 2 minutes.")]},
+
+  /* ===================== 🌍 PLACES (city / state / country / continent) ===================== */
+  {tr:"places",t:"Four kinds of places",e:"🗺️",s:[
+    L("🗺️","Places come in 4 sizes: city, state, country and continent."),
+    L("🏙️","A city or town is the smallest. A continent is the biggest.",{nest:["South Windsor","Connecticut","USA","North America"]}),
+    O("Put them small to big.",[["🏙️","City"],["🗺️","State"],["🏳️","Country"],["🌍","Continent"]],"Great! City, state, country, continent."),
+    P("Which is the biggest?",[["🌍","Continent"],["🏙️","City"]],"Yes! A continent is the biggest.",null,"A continent has many countries inside it. It is the biggest."),
+    P("Which is the smallest?",[["🏙️","City"],["🏳️","Country"]],"Yes! A city is the smallest.",null,"A city fits inside a state, and a state fits inside a country. The city is the smallest.")]},
+  {tr:"places",t:"Cities and towns",e:"🏙️",s:[
+    L("🏙️","A city or town is where people live close together. It has houses, streets and schools."),
+    L("🏠","South Windsor is our town. Hartford and Boston are cities."),
+    GT("South Windsor",["country","continent"]),
+    GT("Hartford",["state","country"]),
+    GW("city","Boston",["Connecticut","India"])]},
+  {tr:"places",t:"States",e:"🗺️",s:[
+    L("🗺️","A state is bigger than a city. A state has many cities inside it."),
+    L("🌲","Connecticut is our state. Other states: Massachusetts, Florida, Texas.",{nest:["Hartford","Connecticut"]}),
+    GT("Connecticut",["city","country"]),
+    GW("state","Florida",["Boston","Canada"]),
+    P("Is Hartford a state?",[["🏙️","No, it is a city"],["🗺️","Yes, it is a state"]],"Right! Hartford is a city in Connecticut.",null,"Hartford is a city. It is inside the state of Connecticut.")]},
+  {tr:"places",t:"Countries",e:"🏳️",s:[
+    L("🏳️","A country is bigger than a state. A country has many states inside it."),
+    L("🇺🇸","The USA is our country. Other countries: India, Canada, Mexico, Japan.",{nest:["Connecticut","USA"]}),
+    GT("USA",["state","city"]),
+    GW("country","Canada",["Texas","Hartford"]),
+    GW("country","India",["Hyderabad","Telangana"])]},
+  {tr:"places",t:"Continents",e:"🌍",s:[
+    L("🌍","A continent is the biggest. It has many countries inside it."),
+    L("🌎","We live in North America. India is in Asia.",{nest:["USA","North America"]}),
+    GT("North America",["country","state"]),
+    GW("continent","Asia",["India","USA"]),
+    P("Which is bigger?",[["🌍","A continent"],["🏳️","A country"]],"Yes! A continent is bigger.",null,"A continent has many countries inside it. So it is bigger.")]},
+  {tr:"places",t:"Where we live",e:"🏠",s:[
+    L("🏠","Our places from small to big: South Windsor, Connecticut, USA, North America.",{nest:["South Windsor","Connecticut","USA","North America"]}),
+    O("Put our places small to big.",[["",'South Windsor'],["","Connecticut"],["","USA"],["","North America"]],"Great! South Windsor, Connecticut, USA, North America."),
+    P("What is our state?",[["","Connecticut"],["","USA"]],"Yes! Connecticut is our state.",null,"USA is our country. Connecticut is our state."),
+    P("What is our country?",[["","USA"],["","Connecticut"]],"Yes! The USA is our country.",null,"Connecticut is our state. The USA is our country."),
+    P("What is our continent?",[["","North America"],["","USA"]],"Yes! North America.",null,"The USA is a country. Our continent is North America.")]},
+  {tr:"places",t:"Where family lives",e:"👵",s:[
+    L("👵","Family's places from small to big: Hyderabad, Telangana, India, Asia.",{nest:["Hyderabad","Telangana","India","Asia"]}),
+    O("Put family's places small to big.",[["","Hyderabad"],["","Telangana"],["","India"],["","Asia"]],"Great! Hyderabad, Telangana, India, Asia."),
+    GT("Hyderabad",["country","continent"]),
+    GT("Telangana",["city","country"]),
+    GT("India",["continent","state"])]},
+  {tr:"places",t:"City, state or country?",e:"🔤",s:[
+    L("🔤","Let's sort places. Is it a city, a state, a country or a continent?"),
+    GT("Boston",["state","country"]),
+    GT("Texas",["city","country"]),
+    GT("Mexico",["state","city"]),
+    GT("Asia",["country","city"]),
+    GT("Miami",["state","country"])]},
+  {tr:"places",t:"Find the countries",e:"🏳️",s:[
+    L("🏳️","Countries are big. Cities and states are inside countries. Let's find only the countries."),
+    GA("country",["India","Hyderabad","Canada","Texas","Mexico","Boston"]),
+    GA("country",["USA","Connecticut","Japan","Hartford","China","Florida"]),
+    GW("country","Mexico",["Miami","California"])]},
+  {tr:"places",t:"Find the states",e:"🗺️",s:[
+    L("🗺️","States are inside countries. Cities are inside states. Let's find only the states."),
+    GA("state",["Connecticut","USA","Florida","Boston","Telangana","India"]),
+    GA("state",["Texas","Hartford","California","Canada","Massachusetts","Asia"]),
+    GW("state","Telangana",["India","Hyderabad"])]},
+  {tr:"places",t:"Inside what?",e:"📦",s:[
+    L("📦","Every place is inside a bigger place.",{nest:["Hartford","Connecticut","USA","North America"]}),
+    GI("Hartford","Florida"),
+    GI("Boston","Connecticut"),
+    GI("Connecticut","Canada"),
+    GI("Hyderabad","Texas"),
+    GI("India","North America")]},
+  {tr:"places",t:"Places champion",e:"🏅",s:[
+    L("🏅","Places champion! Show what you know."),
+    O("Small to big.",[["🏙️","City"],["🗺️","State"],["🏳️","Country"],["🌍","Continent"]],"Amazing! City, state, country, continent."),
+    GA("country",["Canada","Boston","India","Telangana","Japan","Texas"]),
+    GT("Telangana",["country","city"]),
+    GW("city","Hyderabad",["India","Asia"]),
+    GA("continent",["Asia","Mexico","North America","India","Europe","Florida"])]}
+  ];
+}
+/* Explanations shown after a wrong answer on the questions his log shows he finds hard */
+var WHY={
+  "What comes after morning?":"After morning comes afternoon. The bus brings you home in the afternoon. Night comes later.",
+  "What comes after night?":"Night ends when we wake up. Then a new morning comes.",
+  "Is school in the day or at night?":"School is when the sun is up. That is the day.",
+  "Day and night together make...":"Day plus night make one whole day. That is 24 hours.",
+  "From wake up today to wake up tomorrow is...":"You sleep a whole night in between. That is one whole day, not one minute.",
+  "Is an hour short or long?":"An hour is 60 minutes. That is as long as getting ready 3 times!",
+  "Which is about one hour?":"Brushing teeth is only 2 minutes. Two TV shows are about 1 hour.",
+  "Which hand shows the hour?":"The short hand is the hour hand. It moves slowly, one number each hour.",
+  "How many minutes are in one hour?":"60 minutes make one hour. 24 is the hours in a day. 12 is the numbers on a clock.",
+  "Brushing teeth takes about...":"Brushing is quick. 2 hours is longer than a whole movie! Teeth take 2 minutes.",
+  "Which is shorter?":"A minute is very short. An hour is 60 minutes.",
+  "Getting ready takes about...":"Getting ready takes about 20 minutes. Hours would be much too long!",
+  "Is getting ready shorter or longer than an hour?":"Getting ready is 20 minutes. An hour is 60 minutes. So getting ready is shorter.",
+  "Which takes longer?":"Look at how long each one takes. The one with more minutes takes longer.",
+  "The car ride to school takes about...":"School is close, only 1 mile. The car takes about 5 minutes.",
+  "Which is faster?":"The car goes straight to school. The bus stops for other kids. The car is faster.",
+  "Half an hour is how many minutes?":"A whole hour is 60 minutes. Half is smaller: 30 minutes.",
+  "Car to school takes...":"The car ride is short, about 5 minutes. That is minutes, not hours.",
+  "A school day takes...":"School is from morning to afternoon. That is many hours.",
+  "Sleeping at night takes...":"You sleep all night. That is many hours.",
+  "Watching a movie takes...":"A movie is about 2 hours long.",
+  "How many times does the clock go around in one day?":"The clock goes to 12. A day has 24 hours. 12 and 12 make 24, so it goes around 2 times.",
+  "What day is tomorrow?":"Tomorrow is the day after today. Look at the days in order.",
+  "Is today a school day?":"Monday to Friday are school days. Saturday and Sunday are the weekend."
+};
+function addWhy(list){ list.forEach(function(les){ les.s.forEach(function(st){ if(st.k==="P" && !st.why && WHY[st.q]) st.why=WHY[st.q]; }); }); return list; }
+var LESSONS=addWhy(buildLessons());
+/* lesson index "p" = Tricky practice (built from his own mistakes) */
+var PRACTICE=null;
+function getLes(i){ return i==="p" ? PRACTICE : LESSONS[i]; }
+function lesTitle(i){ return i==="p" ? "Tricky practice" : (LESSONS[i]?LESSONS[i].t:"?"); }
+function lesNum(i){ return i==="p" ? "practice" : i+1; }
+function qKey(lessonIdx,st){ return lessonIdx+"|"+(st.k==="O"?st.q:qLabel(st)); }
+/* per-question mastery: S.q[key] = {miss, right, streak, last}; mastered = first-try right 3 times in a row */
+function qStat(key){ S.q=S.q||{}; return S.q[key]||(S.q[key]={miss:0,right:0,streak:0,last:""}); }
+function isMastered(q){ return q.streak>=3; }
+function seedStats(){            /* one time: learn his tricky questions from the history the app already has */
+  if(S.qSeeded) return; S.qSeeded=true;
+  var fins=(S.log||[]).filter(function(e){ return e.type==="finish" && typeof e.lesson==="number" && LESSONS[e.lesson]; });
+  var ever={};
+  fins.forEach(function(e){ (e.misses||[]).forEach(function(m){ ever[e.lesson+"|"+m.q]=1; }); });
+  /* replay his history in order: a miss resets the streak; a later run of that lesson without missing it adds 1 */
+  fins.forEach(function(e){
+    var missed={}; (e.misses||[]).forEach(function(m){ missed[e.lesson+"|"+m.q]=1; });
+    LESSONS[e.lesson].s.forEach(function(st){
+      if(st.k==="L") return; var k=qKey(e.lesson,st); if(!ever[k]) return;
+      var q=qStat(k);
+      if(missed[k]){ q.miss++; q.streak=0; q.last=e.ts; }
+      else if(q.miss>0){ q.right++; q.streak++; q.last=e.ts; }
+    });
+  });
+  save();
+}
+var STEP_BY_KEY={};
+LESSONS.forEach(function(les,i){ les.s.forEach(function(st){ if(st.k!=="L") STEP_BY_KEY[qKey(i,st)]={st:st,i:i}; }); });
+function trickyList(){
+  var out=[]; S.q=S.q||{};
+  Object.keys(S.q).forEach(function(k){ var q=S.q[k]; if(q.miss>0 && !isMastered(q) && STEP_BY_KEY[k]) out.push({k:k,q:q}); });
+  out.sort(function(a,b){ return (a.q.streak-b.q.streak) || (b.q.miss-a.q.miss) || (a.q.last<b.q.last?-1:1); });
+  return out;
+}
+function buildPractice(){
+  var t=trickyList().slice(0,6);
+  if(!t.length) return null;
+  var steps=[L("🎯","Tricky practice! These are the questions to practice. Listen carefully.")];
+  t.forEach(function(x){ var o=STEP_BY_KEY[x.k]; var c=Object.assign({},o.st); c.src=o.i; steps.push(c); });
+  return {t:"Tricky practice",e:"🎯",s:steps};
+}
+
+/* ---------- navigation ---------- */
+function go(id){ [].forEach.call(document.querySelectorAll(".screen"),function(s){ s.classList.toggle("on",s.id===id); }); window.scrollTo(0,0); }
+function track(i){ return LESSONS[i].tr||"time"; }
+function nextIndex(tr){ for(var i=0;i<LESSONS.length;i++){ if(!S.done[i] && (!tr || track(i)===tr)) return i; } return -1; }
+/* a lesson is mastered when it is done, its last run was perfect, and none of its questions is still tricky */
+function lessonMastered(i){
+  if(!S.done[i] || S.done[i].first<S.done[i].of) return false;
+  S.q=S.q||{};
+  return LESSONS[i].s.every(function(st){ if(st.k==="L") return true; var q=S.q[qKey(i,st)]; return !q || q.miss===0 || isMastered(q); });
+}
+function lockedToday(){ return false; } /* no daily limit */
+
+/* ---------- home ---------- */
+function renderHome(){
+  $("hi").textContent = S.name ? "Hi "+S.name+"! 👋" : "Hi! 👋";
+  var n=Object.keys(S.done).length;
+  $("count").textContent="⭐ "+n+" / "+LESSONS.length;
+  var iP=nextIndex("places"), iT=nextIndex("time"), i=(iP>=0?iP:iT), c=$("todayCard");
+  c.className="today"; c.innerHTML="";
+  var tricky=trickyList().length;
+  if(i<0){
+    c.classList.add("rest");
+    c.innerHTML="<div class='em'>🏆</div><div class='name'>You finished every lesson!</div><div class='small'>"+(tricky?"Practice the tricky ones to master them.":"Tap any sticker to play again.")+"</div>";
+    if(tricky){ var pb=el("button",null,"🎯 Tricky practice"); pb.addEventListener("click",startPractice); c.appendChild(pb); }
+  } else if(lockedToday()){
+    c.classList.add("rest");
+    c.innerHTML="<div class='em'>🌟</div><div class='name'>Great work today!</div><div class='small'>Come back tomorrow for lesson "+(i+1)+".</div>";
+    var b=el("button",null,"🔁 Play again"); b.addEventListener("click",function(){ start(i-1>=0?i-1:0); }); c.appendChild(b);
+  } else {
+    c.innerHTML="<div class='small'>"+(track(i)==="places"?"🌍 Places":"⏰ Time")+" · next lesson</div><div class='em'>"+LESSONS[i].e+"</div><div class='name'>"+esc(LESSONS[i].t)+"</div>";
+    var s=el("button",null,"▶ Start"); s.addEventListener("click",function(){ start(i); }); c.appendChild(s);
+    var other=(i===iP)?iT:-1;
+    if(other>=0){ var ob=el("button","alt","⏰ Time: "+LESSONS[other].t); ob.addEventListener("click",function(){ start(other); }); c.appendChild(ob); }
+    if(tricky>=3){ var pb2=el("button","alt","🎯 Tricky practice"); pb2.addEventListener("click",startPractice); c.appendChild(pb2); }
+  }
+  paintLogLine();
+  var p=$("path"); p.innerHTML="";
+  LESSONS.forEach(function(L,k){
+    if(k===0) p.appendChild(el("div","pathHead","⏰ Time"));
+    if(track(k)==="places" && (k===0 || track(k-1)!=="places")) p.appendChild(el("div","pathHead","🌍 Places"));
+    var st=el("button","stop"), cls, html;
+    if(S.done[k] && lessonMastered(k)){ cls="mastered"; html=L.e+"<small>🏆 "+(k+1)+"</small>"; }
+    else if(S.done[k]){ cls="done"; html=L.e+"<small>"+(k+1)+"</small>"; }
+    else if((k===iP||k===iT) && !lockedToday()){ cls="now"; html=L.e+"<small>"+(k+1)+"</small>"; }
+    else { cls="lock"; html="🔒<small>"+(k+1)+"</small>"; }
+    st.classList.add(cls); st.innerHTML=html; st.setAttribute("aria-label","Lesson "+(k+1)+": "+L.t);
+    st.addEventListener("click",function(){
+      if(cls==="lock"){ st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake"); return; }
+      start(k);
+    });
+    p.appendChild(st);
+  });
+}
+
+/* ---------- lesson player ---------- */
+var cur=null;
+function startPractice(){ PRACTICE=buildPractice(); if(PRACTICE) start("p"); }
+function start(i){
+  var les=getLes(i);
+  cur={i:i,step:0,first:0,qs:0,missed:false,misses:[],t0:Date.now(),replay:i==="p"?true:!!S.done[i],steps:les.s.slice()};
+  logEvent({type:"start",lesson:i,replay:cur.replay});
+  progressRow("lesson_start",{lesson:i,detail:cur.replay?"replay":"new"});
+  go("lesson"); renderStep();
+}
+$("quit").addEventListener("click",function(){
+  try{speechSynthesis.cancel();}catch(e){}
+  if(cur){ sess.quits++; progressRow("lesson_quit",{lesson:cur.i,seconds:Math.round((Date.now()-cur.t0)/1000),detail:"stopped at screen "+(cur.step+1)+" of "+cur.steps.length}); }
+  if(cur) logEvent({type:"quit",lesson:cur.i,step:cur.step+1,of:cur.steps.length,dur:Math.round((Date.now()-cur.t0)/1000),misses:cur.misses,replay:cur.replay});
+  cur=null; renderHome(); go("home");
+});
+
+function renderStep(){
+  var st=cur.steps[cur.step], stage=$("stage");
+  $("dots").innerHTML=cur.steps.map(function(_,k){ return "<i class='"+(k<=cur.step?"on":"")+"'></i>"; }).join("");
+  stage.innerHTML=""; cur.missed=false; pendingDone=null; cur.qReady=Date.now();
+  var speakText;
+  if(st.k==="L"){
+    stage.appendChild(el("div","big-em",st.v?"":esc(st.e)));
+    if(st.v) stage.appendChild(el("div",null,vis(st.v)));
+    stage.appendChild(el("div","say",esc(st.txt)));
+    speakText=st.txt;
+    addSpeak(stage,speakText);
+    var n=el("button","next","Next ▶"); n.addEventListener("click",function(){ if(!n.disabled) advance(); }); stage.appendChild(n);
+    waitNext(n,speakText); return;
+  } else if(st.k==="P"){
+    if(!st.retry) cur.qs++;
+    if(st.retry) stage.appendChild(el("div","retryTag","🔁 Let's try this one again"));
+    if(st.v) stage.appendChild(el("div",null,vis(st.v)));
+    stage.appendChild(el("div","say",esc(st.q)));
+    speakText=st.q+optWords(st.o.map(function(o){return o[1];})); addSpeak(stage,speakText);
+    var badge=el("div","listen hidden","👂 Listen…"); stage.appendChild(badge);
+    var opts=el("div","opts"+(st.o.length===2?" two":"")); stage.appendChild(opts);
+    var fb=el("div"); stage.appendChild(fb);
+    shuffle(st.o.map(function(o,k){ return {o:o,ok:k===0}; })).forEach(function(x){
+      var b=el("button","opt",(x.o[0]?"<span class='oi'>"+icon(x.o[0])+"</span>":"")+(x.o[1]?"<span>"+esc(x.o[1])+"</span>":""));
+      b.dataset.label=x.o[1]||"";
+      b.addEventListener("click",function(){
+        if(opts.dataset.done||b.disabled||opts.classList.contains("locked")) return;
+        if(x.ok){
+          opts.dataset.done=1; b.classList.add("right");
+          [].forEach.call(opts.children,function(y){ y.disabled=true; });
+          if(!cur.missed && !st.retry) cur.first++;
+          answerRow(qLabel(st),x.o[1]||"(clock picture)",true);
+          noteResult(st,true);
+          fb.className="fb good"; fb.textContent="✅ "+st.yes;
+          var n=el("button","next","Next ▶"); n.addEventListener("click",function(){ if(!n.disabled) advance(); }); stage.appendChild(n);
+          waitNext(n,st.yes);
+          n.scrollIntoView({behavior:"smooth",block:"nearest"});
+        } else {
+          var firstMiss=!cur.missed;
+          cur.missed=true; b.classList.add("wrong","shake"); b.disabled=true;
+          cur.misses.push({q:qLabel(st),picked:x.o[1]||"(clock picture)"});
+          answerRow(qLabel(st),x.o[1]||"(clock picture)",false);
+          if(firstMiss){ noteResult(st,false); queueRetry(st); }
+          var left=[].filter.call(opts.children,function(y){ return !y.disabled; }).map(function(y){ return y.dataset.label||""; });
+          var again;
+          if(st.why){ fb.className="fb why"; fb.textContent="💡 "+st.why; again=st.why+" Now try again. "+st.q+optWords(left); }
+          else { fb.className="fb try"; fb.textContent="Try again! Listen first."; again="Try again. Listen. "+st.q+optWords(left); }
+          if(listenFirst()){ lockOpts(opts,badge,true); say(again,function(){ lockOpts(opts,badge,false); }); } else say(again);
+        }
+      });
+      opts.appendChild(b);
+    });
+  } else if(st.k==="A"){
+    if(!st.retry) cur.qs++;
+    if(st.retry) stage.appendChild(el("div","retryTag","🔁 Let's try this one again"));
+    stage.appendChild(el("div","say",esc(st.q)));
+    speakText=st.q+" "+st.o.join(", ")+"."; addSpeak(stage,speakText);
+    var badge3=el("div","listen hidden","👂 Listen…"); stage.appendChild(badge3);
+    var boxA=el("div","opts two"); stage.appendChild(boxA);
+    var fb3=el("div"); stage.appendChild(fb3);
+    var found=0;
+    shuffle(st.o).forEach(function(n){
+      var b=el("button","opt","<span>"+esc(n)+"</span>");
+      b.addEventListener("click",function(){
+        if(b.disabled||boxA.classList.contains("locked")||boxA.dataset.done) return;
+        if(st.ans.indexOf(n)>=0){
+          b.disabled=true; b.classList.add("right"); found++; say(n);
+          var left=st.ans.length-found;
+          fb3.className=""; fb3.textContent=left?("✔ "+left+" more to find"):"";
+          if(!left){
+            boxA.dataset.done=1;
+            if(!cur.missed && !st.retry) cur.first++;
+            answerRow(qLabel(st),"(found all)",true); noteResult(st,true);
+            fb3.className="fb good"; fb3.textContent="✅ "+st.yes;
+            var n2=el("button","next","Next ▶"); n2.addEventListener("click",function(){ if(!n2.disabled) advance(); }); stage.appendChild(n2);
+            waitNext(n2,st.yes);
+          }
+        } else {
+          var firstMiss=!cur.missed; cur.missed=true;
+          b.disabled=true; b.classList.add("wrong","shake");
+          cur.misses.push({q:qLabel(st),picked:n}); answerRow(qLabel(st),n,false);
+          if(firstMiss){ noteResult(st,false); queueRetry(st); }
+          var w=placeSay(n)+" It is not a "+KIND[st.type].w+".";
+          fb3.className="fb why"; fb3.textContent="💡 "+w;
+          if(listenFirst()){ lockOpts(boxA,badge3,true); say(w+" Find the other "+KIND[st.type].pl+".",function(){ lockOpts(boxA,badge3,false); }); } else say(w);
+        }
+      });
+      boxA.appendChild(b);
+    });
+  } else {
+    if(!st.retry) cur.qs++;
+    if(st.retry) stage.appendChild(el("div","retryTag","🔁 Let's try this one again"));
+    stage.appendChild(el("div","say",esc(st.q)));
+    speakText=st.q+" Tap the first one."; addSpeak(stage,speakText);
+    var slots=el("div","slots","<span class='hint'>Tap the first one…</span>"); stage.appendChild(slots);
+    var badge2=el("div","listen hidden","👂 Listen…"); stage.appendChild(badge2);
+    var box=el("div","opts two"); stage.appendChild(box);
+    var fb2=el("div"); stage.appendChild(fb2);
+    var k=0;
+    shuffle(st.o.map(function(o,idx){ return {o:o,idx:idx}; })).forEach(function(x){
+      var b=el("button","opt",(x.o[0]?"<span class='oi'>"+icon(x.o[0])+"</span>":"")+"<span>"+esc(x.o[1])+"</span>");
+      b.addEventListener("click",function(){
+        if(b.disabled||box.classList.contains("locked")) return;
+        if(x.idx===k){
+          if(k===0) slots.innerHTML="";
+          slots.appendChild(el("span",null,(x.o[0]?esc(x.o[0])+" ":"")+esc(x.o[1])));
+          b.disabled=true; b.classList.add("right"); k++; fb2.className=""; fb2.textContent=""; say(x.o[1]);
+          if(k===st.o.length){
+            if(!cur.missed && !st.retry) cur.first++;
+            answerRow(st.q,"(put in order)",true);
+            noteResult(st,true);
+            fb2.className="fb good"; fb2.textContent="✅ "+st.yes;
+            var n=el("button","next","Next ▶"); n.addEventListener("click",function(){ if(!n.disabled) advance(); }); stage.appendChild(n);
+            waitNext(n,st.yes);
+          }
+        } else {
+          if(!cur.missed){ cur.misses.push({q:st.q,picked:x.o[1]}); noteResult(st,false); queueRetry(st); }
+          answerRow(st.q,x.o[1],false);
+          cur.missed=true; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+          fb2.className="fb try"; fb2.textContent="Not yet. Which one comes next?";
+          if(listenFirst()){ lockOpts(box,badge2,true); say("Not yet. Listen. Which one comes next?",function(){ lockOpts(box,badge2,false); }); } else say("Not yet. Which one comes next?");
+        }
+      });
+      box.appendChild(b);
+    });
+  }
+  var lockBox=stage.querySelector(".opts"), lockBadge=stage.querySelector(".listen");
+  if(listenFirst() && lockBox){ lockOpts(lockBox,lockBadge,true); say(speakText,function(){ lockOpts(lockBox,lockBadge,false); }); }
+  else say(speakText);
+}
+function qLabel(st){
+  if(st.lbl) return st.lbl;
+  var v=st.v, extra="";
+  if(v&&v.clock) extra=" [clock "+v.clock[0]+":"+pad(v.clock[1])+"]";
+  else if(v&&v.digital) extra=" [shows "+v.digital[0]+":"+pad(v.digital[1])+(v.ap?" "+v.ap:"")+"]";
+  return st.q+extra;
+}
+/* mastery bookkeeping for one question (first answer only; retries never count as first-try) */
+function noteResult(st,right){
+  if(st.retry) return;
+  var li=(st.src!==undefined)?st.src:cur.i; if(typeof li!=="number") return;
+  var q=qStat(qKey(li,st)); q.last=new Date().toISOString();
+  if(right){ if(!cur.missed){ q.right++; q.streak++; } }
+  else { q.miss++; q.streak=0; }
+  save();
+}
+/* a missed question comes back once at the end of the lesson */
+function queueRetry(st){ if(st.retry) return; var c=Object.assign({},st); c.retry=true; cur.steps.push(c); }
+function addSpeak(stage,t){ var s=el("button","speak","🔊 Hear it"); s.addEventListener("click",function(){ say(t); }); stage.appendChild(s); }
+function advance(){
+  cur.step++;
+  if(cur.step<cur.steps.length){ renderStep(); window.scrollTo(0,0); return; }
+  finish();
+}
+
+/* ---------- finish ---------- */
+function finish(){
+  var i=cur.i, les=getLes(i), wasNew=(i!=="p") && !S.done[i];
+  if(i!=="p"){ S.done[i]={first:cur.first,of:cur.qs,date:today()}; if(wasNew) S.newDate=today(); }
+  logEvent({type:"finish",lesson:i,first:cur.first,of:cur.qs,dur:Math.round((Date.now()-cur.t0)/1000),misses:cur.misses,replay:!wasNew});
+  sess.lessons++; if(wasNew) sess.newL++; else sess.replays++;
+  progressRow("lesson_finish",{lesson:i,seconds:Math.round((Date.now()-cur.t0)/1000),detail:"first try "+cur.first+"/"+cur.qs+(wasNew?", new":", replay")});
+  cur=null;
+  $("winSticker").textContent=les.e;
+  var last=(i!=="p") && nextIndex(track(i))<0;
+  $("winTitle").textContent= last&&wasNew ? (track(i)==="places"?"Places Champion! 🏅":"Time Champion! 🏆") : "You did it!";
+  var brk = sess.lessons>0 && sess.lessons%6===0;
+  $("winText").textContent= (wasNew ? "New sticker: "+les.t+"!" : "Great practice!") + (brk ? " You did 6 lessons. Time for a break! 🧃" : "");
+  $("winHome").textContent = brk ? "🧃 Take a break" : "🏠 Home";
+  go("finish"); confetti();
+  say((last&&wasNew?(track(i)==="places"?"You are a Places Champion! ":"You are a Time Champion! "):"You did it! ")+(wasNew?"You got a new sticker.":"Great practice.")+(brk?" You did 6 lessons. Time for a break.":""));
+}
+$("winHome").addEventListener("click",function(){ renderHome(); go("home"); });
+function confetti(){
+  var c=$("confetti"), e=["⭐","🎉","✨","🌟"]; c.innerHTML="";
+  for(var k=0;k<24;k++){ var i=el("i",null,e[k%4]); i.style.left=(Math.random()*100)+"%"; i.style.animationDelay=(Math.random()*0.8)+"s"; c.appendChild(i); }
+  setTimeout(function(){ c.innerHTML=""; },3600);
+}
+
+/* ---------- grown-ups (hold 1.5 s) ---------- */
+var holdT=null, holding=false, opened=false;
+var gb=$("grownBtn");
+function holdStart(e){
+  if(e.cancelable) e.preventDefault();
+  if(holding) return;
+  holding=true; opened=false;
+  void gb.offsetWidth; gb.classList.add("holding");
+  $("grownTip").textContent="Keep holding…";
+  holdT=setTimeout(function(){ opened=true; holdStop(); $("grownTip").textContent=""; openGrown(); },1500);
+}
+function holdStop(){
+  if(!holding) return;
+  holding=false; clearTimeout(holdT); gb.classList.remove("holding");
+  if(!opened){ $("grownTip").textContent="Hold the button until the bar fills up."; setTimeout(function(){ if(!holding) $("grownTip").textContent=""; },2500); }
+}
+if(window.PointerEvent){
+  gb.addEventListener("pointerdown",holdStart);
+  ["pointerup","pointercancel","pointerleave"].forEach(function(t){ gb.addEventListener(t,holdStop); });
+} else {
+  gb.addEventListener("touchstart",holdStart,{passive:false});
+  gb.addEventListener("mousedown",holdStart);
+  ["touchend","touchcancel","mouseup","mouseleave"].forEach(function(t){ gb.addEventListener(t,holdStop); });
+}
+gb.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+/* keyboard: hold Enter or Space */
+gb.addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&!e.repeat){ e.preventDefault(); holdStart(e); } });
+gb.addEventListener("keyup",function(e){ if(e.key==="Enter"||e.key===" ") holdStop(); });
+function openGrown(){
+  $("gName").value=S.name; $("gListen").checked=listenFirst(); $("gMsg").textContent="";
+  var rows=LESSONS.map(function(L,k){
+    var d=S.done[k];
+    var stt=!d?"–":(lessonMastered(k)?"<span class='pill m'>🏆 Mastered</span>":"Done");
+    return "<tr><td>"+(k+1)+". "+L.e+" "+esc(L.t)+(track(k)==="places"?" 🌍":"")+"</td><td>"+(d?d.first+" / "+d.of:"–")+"</td><td>"+stt+"</td><td>"+(d?d.date:"")+"</td></tr>";
+  }).join("");
+  var nm=LESSONS.filter(function(_,k){return lessonMastered(k);}).length;
+  $("gTable").innerHTML="<p class='note'><b>"+nm+" of "+LESSONS.length+"</b> lessons mastered (🏆 = last run perfect and no tricky questions left).</p><table><tr><th>Lesson</th><th>First try</th><th>Status</th><th>Last done</th></tr>"+rows+"</table>";
+  renderActivity(); paintFolder(); renderSkills();
+  go("g");
+}
+
+function renderSkills(){
+  S.q=S.q||{};
+  var rows=Object.keys(S.q).filter(function(k){ return S.q[k].miss>0 && STEP_BY_KEY[k]; }).map(function(k){ return {k:k,q:S.q[k],i:STEP_BY_KEY[k].i,st:STEP_BY_KEY[k].st}; });
+  rows.sort(function(a,b){ return (isMastered(a.q)-isMastered(b.q)) || (b.q.miss-a.q.miss); });
+  if(!rows.length){ $("gSkills").innerHTML="<p class='note'>No tricky questions yet.</p>"; return; }
+  var m=rows.filter(function(r){return isMastered(r.q);}).length;
+  $("gSkills").innerHTML="<p class='note'><b>"+m+" of "+rows.length+"</b> tricky questions mastered.</p><div class='scroll'><table><tr><th>Question</th><th>Status</th><th>Missed</th></tr>"+rows.map(function(r){
+    var s=isMastered(r.q)?"<span class='pill m'>Mastered</span>":(r.q.streak>0?"<span class='pill a'>Almost ("+r.q.streak+"/3)</span>":"<span class='pill l'>Learning</span>");
+    return "<tr><td>"+esc(r.st.lbl||r.st.q)+"<br><span class='note'>"+esc(lname(r.i))+"</span></td><td>"+s+"</td><td>"+r.q.miss+"×</td></tr>";
+  }).join("")+"</table></div>";
+}
+
+/* ---------- activity log view ---------- */
+function dur(s){ s=s||0; var m=Math.floor(s/60), r=s%60; return m? m+"m "+pad(r)+"s" : r+"s"; }
+function dayKey(ts){ var d=new Date(ts); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function when(ts){ var d=new Date(ts); return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); }
+function lname(i){ return i==="p" ? "Tricky practice" : (i+1)+". "+lesTitle(i); }
+function renderActivity(){
+  var log=S.log||[];
+  var fin=log.filter(function(e){return e.type==="finish";}), quits=log.filter(function(e){return e.type==="quit";});
+  var days={}, total=0, f=0, of=0;
+  log.forEach(function(e){ if(e.type!=="start"){ days[dayKey(e.ts)]=1; total+=e.dur||0; } });
+  fin.forEach(function(e){ f+=e.first; of+=e.of; });
+  var lastUse=log.length? when(log[log.length-1].ts) : "never";
+  $("aSummary").innerHTML="<div class='stats'>"+
+    "<div class='stat'><b>"+Object.keys(days).length+"</b><span>days used</span></div>"+
+    "<div class='stat'><b>"+dur(total)+"</b><span>total time</span></div>"+
+    "<div class='stat'><b style='font-size:1.1rem'>"+fin.filter(function(e){return !e.replay;}).length+" new · "+fin.filter(function(e){return e.replay;}).length+" replays</b><span>lessons finished</span></div>"+
+    "<div class='stat'><b>"+(of?Math.round(f/of*100)+"%":"–")+"</b><span>right on first try</span></div>"+
+    "<div class='stat'><b>"+quits.length+"</b><span>lessons stopped early</span></div>"+
+    "<div class='stat'><b style='font-size:1rem'>"+lastUse+"</b><span>last used</span></div></div>";
+
+  /* last 7 days */
+  var rows="";
+  for(var k=6;k>=0;k--){
+    var d=new Date(); d.setDate(d.getDate()-k); var key=dayKey(d);
+    var ev=log.filter(function(e){ return e.type!=="start" && dayKey(e.ts)===key; });
+    var t=ev.reduce(function(s,e){return s+(e.dur||0);},0), n=ev.filter(function(e){return e.type==="finish";}).length;
+    rows+="<tr><td>"+d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+"</td><td>"+(n?n+" lesson"+(n>1?"s":""):"–")+"</td><td>"+(t?dur(t):"–")+"</td></tr>";
+  }
+  $("aWeek").innerHTML="<table><tr><th>Day</th><th>Finished</th><th>Time</th></tr>"+rows+"</table>";
+
+  /* tricky questions */
+  var miss={};
+  log.forEach(function(e){ (e.misses||[]).forEach(function(m){ var key=lname(e.lesson)+"|"+m.q; miss[key]=miss[key]||{l:lname(e.lesson),q:m.q,n:0,picked:{}}; miss[key].n++; miss[key].picked[m.picked]=(miss[key].picked[m.picked]||0)+1; }); });
+  var top=Object.keys(miss).map(function(k){return miss[k];}).sort(function(a,b){return b.n-a.n;}).slice(0,8);
+  $("aTricky").innerHTML= top.length ? "<table><tr><th>Question</th><th>Missed</th><th>He picked</th></tr>"+top.map(function(m){
+    return "<tr><td>"+esc(m.q)+"<br><span class='note'>"+esc(m.l)+"</span></td><td>"+m.n+"×</td><td>"+Object.keys(m.picked).map(function(p){return esc(p);}).join(", ")+"</td></tr>";
+  }).join("")+"</table>" : "<p class='note'>No mistakes recorded yet.</p>";
+
+  /* recent */
+  var rec=log.filter(function(e){return e.type!=="start";}).slice(-25).reverse();
+  $("aRecent").innerHTML= rec.length ? "<div class='scroll'><table><tr><th>When</th><th>Lesson</th><th>Result</th></tr>"+rec.map(function(e){
+    var r = e.type==="finish" ? "✅ Finished"+(e.replay?" (replay)":"")+" · "+e.first+"/"+e.of+" first try · "+dur(e.dur)
+                              : "⏹️ Stopped at screen "+e.step+" of "+e.of+" · "+dur(e.dur);
+    return "<tr><td>"+when(e.ts)+"</td><td>"+esc(lname(e.lesson))+"</td><td>"+r+"</td></tr>";
+  }).join("")+"</table></div>" : "<p class='note'>No activity yet.</p>";
+}
+$("aCsv").addEventListener("click",function(){
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([buildCSV()],{type:"text/csv"}));
+  a.download="funtime-log-"+today()+".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+});
+
+/* ---------- CSV logging to a folder (uses local-csv-logger.js, same as Word Quest) ---------- */
+var APP_VERSION="12/06/2026 Places";
+var SESSION_ID=(function(d){ return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); })(new Date());
+var sess={start:null,last:null,lessons:0,newL:0,replays:0,quits:0,answers:0,firstTry:0,questions:0};
+var logger=null, folder={connected:false};
+function stamp(d){ d=d||new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
+function touch(){ var n=new Date(); if(!sess.start) sess.start=n; sess.last=n; }
+/* rows written while no folder is connected wait in an outbox (saved on the device) and are written later */
+function writeRow(key,row){
+  if(logger && logger.isConnected()){ S.lastWrite=new Date().toISOString(); save(); paintLogLine(); return logger.logRow(key,row); }
+  S.outbox=S.outbox||[]; S.outbox.push({k:key,r:row}); if(S.outbox.length>5000) S.outbox=S.outbox.slice(-5000); save(); paintFolder();
+}
+function progressRow(event,o){
+  touch();
+  writeRow("progress",{timestamp:stamp(),session_id:SESSION_ID,event:event,lesson_number:lesNum(o.lesson),lesson:lesTitle(o.lesson),
+    question:o.question||"",answer_picked:o.picked||"",correct:o.correct===undefined?"":(o.correct?"yes":"no"),
+    first_try:o.first===undefined?"":(o.first?"yes":"no"),seconds:o.seconds===undefined?"":o.seconds,detail:o.detail||"",app_version:APP_VERSION});
+}
+function answerRow(q,picked,correct){
+  var secs=cur&&cur.qReady?Math.round((Date.now()-cur.qReady)/100)/10:"";
+  var first=correct && !cur.missed;
+  if(correct){ sess.questions++; if(first) sess.firstTry++; }
+  sess.answers++;
+  var stp=cur.steps[cur.step]||{};
+  var det=(stp.retry?"retry":"")+(stp.src!==undefined?(stp.retry?"; ":"")+"from lesson "+(stp.src+1):"");
+  progressRow("answer",{lesson:cur.i,question:q,picked:picked,correct:correct,first:correct?(first&&!stp.retry):false,seconds:secs,detail:det});
+  if(cur) cur.qReady=Date.now();
+}
+function sessionSummary(){
+  if(!sess.start) return null;                 /* nothing happened yet: write nothing */
+  return {session_id:SESSION_ID,started:stamp(sess.start),last_activity:stamp(sess.last),
+    duration_minutes:Math.round((sess.last-sess.start)/6000)/10,lessons_finished:sess.lessons,new_lessons:sess.newL,replays:sess.replays,
+    lessons_stopped_early:sess.quits,tricky_left:trickyList().length,questions:sess.questions,first_try_correct:sess.firstTry,
+    first_try_pct:sess.questions?Math.round(sess.firstTry/sess.questions*100):"",lessons_completed_total:Object.keys(S.done).length,app_version:APP_VERSION};
+}
+function flushSession(){
+  var row=sessionSummary(); if(!row) return;
+  if(logger && logger.isConnected()) return logger.flush("session");
+  /* not connected: keep only the latest summary of this session in the outbox */
+  S.outbox=(S.outbox||[]).filter(function(it){ return !(it.k==="session" && it.r.session_id===SESSION_ID); });
+  S.outbox.push({k:"session",r:row}); save();
+}
+function drainOutbox(){
+  if(!(logger && logger.isConnected()) || !(S.outbox||[]).length) return;
+  var items=S.outbox; S.outbox=[]; save();
+  items.forEach(function(it){ if(it.k==="session") logger.flush("session",it.r); else logger.logRow(it.k,it.r); });
+  paintFolder();
+}
+/* first time a folder is connected: copy the lesson history kept in the app before this version */
+function backfillOnce(){
+  if(S.backfilled && S.lessonsBackfilled) return;
+  if(S.backfilled && !S.lessonsBackfilled){ S.lessonsBackfilled=true;
+    S.outbox=(S.log||[]).filter(function(e){ return e.ts<(S.v3Since||""); }).map(function(e){ return {k:"lessons",r:lessonRow(e)}; }).concat(S.outbox||[]); save(); return; }
+  S.backfilled=true; S.lessonsBackfilled=true;
+  var old=(S.log||[]).filter(function(e){ return (e.type==="finish"||e.type==="quit") && e.ts<(S.loggerSince||""); });
+  var rows=old.map(function(e){ return {k:"progress",r:{timestamp:stamp(new Date(e.ts)),session_id:"history",event:e.type==="finish"?"lesson_finish":"lesson_quit",
+    lesson_number:lesNum(e.lesson),lesson:lesTitle(e.lesson),question:"",answer_picked:"",correct:"",first_try:"",seconds:e.dur==null?"":e.dur,
+    detail:(e.type==="finish"?"first try "+e.first+"/"+e.of+(e.replay?", replay":", new"):"stopped at screen "+e.step+" of "+e.of)+((e.misses||[]).length?"; mistakes: "+e.misses.map(function(m){return m.q+" -> "+m.picked;}).join(" | "):""),
+    app_version:"1.x"}}; });
+  /* the lesson file gets his whole history in the old funtime-log.csv format */
+  var lrows=(S.log||[]).filter(function(e){ return e.ts<(S.v3Since||""); }).map(function(e){ return {k:"lessons",r:lessonRow(e)}; });
+  S.outbox=lrows.concat(rows,S.outbox||[]); save();
+}
+function lessonRow(e){
+  return {date_time:new Date(e.ts).toLocaleString(),event:e.type,lesson_number:lesNum(e.lesson),lesson:lesTitle(e.lesson),replay:e.replay?"yes":"no",
+    first_try_right:e.first==null?"":e.first,questions:e.of==null?"":(e.type==="quit"?"":e.of),seconds:e.dur==null?"":e.dur,stopped_at_screen:e.type==="quit"?e.step:"",
+    mistakes:(e.misses||[]).map(function(m){return m.q+" -> "+m.picked;}).join(" | ")};
+}
+/* one-line log health check on the home screen, for grown-ups */
+function paintLogLine(){
+  var ln=$("logLine"); if(!ln) return;
+  var wait=(S.outbox||[]).length, txt, bad=true;
+  if(!logger) txt="📁 Log: local-csv-logger.js missing";
+  else if(!logger.supportsFolderLogging) txt="📁 Log: this browser can't save to a folder (use Chrome or Edge)";
+  else if(folder.connected){ bad=false; txt="📁 Log saving ✓"+(S.lastWrite?" · last saved "+new Date(S.lastWrite).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""); }
+  else if(folder.needsReconnect) txt="📁 Log paused · "+wait+" rows waiting · grown-ups: reconnect";
+  else txt="📁 Log not connected"+(wait?" · "+wait+" rows waiting":"");
+  ln.textContent=txt; ln.classList.toggle("bad",bad);
+}
+function onFolderStatus(st){
+  folder=st||{connected:false};
+  if(folder.connected){ S.folderName=folder.folderName; save(); backfillOnce(); drainOutbox(); }
+  paintFolder(); paintLogLine();
+}
+function paintFolder(){
+  var wait=(S.outbox||[]).length, bad=!!(S.folderName && !folder.connected);
+  $("grownBtn").firstChild.textContent=(bad?"🔴 ":"")+"⚙️ Grown-ups: press and hold"; paintLogLine();
+  $("fBanner").classList.toggle("hidden",!bad);
+  if(bad) $("fBannerText").innerHTML="The app can't write to the <b>"+esc(S.folderName)+"</b> folder right now (the browser needs permission again). "+(wait?"<b>"+wait+" rows</b> are waiting and will be written as soon as you reconnect. Nothing is lost.":"");
+  var st=$("fStatus"), c=$("fConnect"), r=$("fReconnect");
+  if(!logger){ st.innerHTML="⚠️ <b>local-csv-logger.js</b> is missing. Upload it to GitHub next to FunTime.html."; c.disabled=true; r.classList.add("hidden"); return; }
+  if(!logger.supportsFolderLogging){ st.innerHTML="This browser can't write to a folder. Open FunTime in <b>Chrome</b> or <b>Edge</b> on a computer, or use <b>Download log</b>."; c.disabled=true; r.classList.add("hidden"); return; }
+  if(folder.connected){ st.innerHTML="✅ Connected to folder <b>"+esc(folder.folderName||"")+"</b>. Saving automatically."; c.textContent="Choose a different folder"; r.classList.add("hidden"); }
+  else if(folder.needsReconnect){ st.innerHTML="⚠️ Folder <b>"+esc(folder.folderName||S.folderName||"")+"</b> needs reconnecting."+(wait?" "+wait+" rows waiting.":""); c.textContent="Choose a different folder"; r.classList.remove("hidden"); }
+  else { st.innerHTML="Not connected yet."+(wait?" "+wait+" rows are waiting and will be written when you connect.":""); c.textContent="Connect folder"; r.classList.add("hidden"); }
+}
+function startLogger(){
+  if(!S.loggerSince){ S.loggerSince=new Date().toISOString(); save(); }
+  if(!S.v3Since){ S.v3Since=new Date().toISOString(); save(); }
+  if(!window.LocalCsvLogger){ paintFolder(); return; }
+  logger=LocalCsvLogger.init({
+    dbName:"funtime-fs",
+    files:{
+      lessons:{name:"FunTime_Lesson_Log.csv",header:["date_time","event","lesson_number","lesson","replay","first_try_right","questions","seconds","stopped_at_screen","mistakes"]},
+      progress:{name:"FunTime_Progress_Log.csv",header:["timestamp","session_id","event","lesson_number","lesson","question","answer_picked","correct","first_try","seconds","detail","app_version"]},
+      session:{name:"FunTime_Session_Log.csv",header:["session_id","started","last_activity","duration_minutes","lessons_finished","new_lessons","replays","lessons_stopped_early","tricky_left","questions","first_try_correct","first_try_pct","lessons_completed_total","app_version"]}
+    },
+    onStatusChange:onFolderStatus
+  });
+  logger.setFlushSource("session",sessionSummary);
+  LocalCsvLogger.setupAutoFlush(flushSession);
+  paintFolder();
+}
+$("fConnect").addEventListener("click",function(){ if(logger) logger.chooseFolder(); });
+$("fReconnect").addEventListener("click",function(){ if(logger) logger.reconnectFolder(); });
+$("fBannerBtn").addEventListener("click",function(){ if(logger) logger.reconnectFolder(); });
+
+
+function buildCSV(){
+  var lines=[["date_time","event","lesson_number","lesson","replay","first_try_right","questions","seconds","stopped_at_screen","mistakes"].join(",")];
+  function q(s){ return '"'+String(s==null?"":s).replace(/"/g,'""')+'"'; }
+  (S.log||[]).forEach(function(e){
+    lines.push([q(new Date(e.ts).toLocaleString()),e.type,lesNum(e.lesson),q(lesTitle(e.lesson)),e.replay?"yes":"no",e.first==null?"":e.first,e.of==null?"":e.of,e.dur==null?"":e.dur,e.type==="quit"?e.step:"",
+      q((e.misses||[]).map(function(m){return m.q+" -> "+m.picked;}).join(" | "))].join(","));
+  });
+  return lines.join("\r\n");
+}
+$("gSave").addEventListener("click",function(){ S.name=$("gName").value.trim(); S.listenFirst=$("gListen").checked; save(); $("gMsg").textContent="Saved."; });
+$("gReset").addEventListener("click",function(){ if(confirm("Erase all progress and start from lesson 1?")){ var n=S.name, lg=S.log; S=blank(); S.name=n; S.log=lg; save(); openGrown(); } });
+$("gBack").addEventListener("click",function(){ renderHome(); go("home"); });
+
+seedStats();
+startLogger();
+renderHome();
+})();
+</script>
+</body>
+</html>
